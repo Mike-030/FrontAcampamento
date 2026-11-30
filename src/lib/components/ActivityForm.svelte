@@ -184,9 +184,18 @@
             const data = await response.json();
             if (response.ok) {
                 categories = data.data || data || [];
+            } else {
+                showModal(
+                    "error",
+                    data.message || "Erro ao carregar categorias.",
+                );
             }
         } catch (err) {
             console.error("Erro ao buscar categorias: ", err);
+            showModal(
+                "error",
+                "Não foi possível conectar com o servidor para carregar as categorias.",
+            );
         } finally {
             loadingCategories = false;
         }
@@ -210,9 +219,19 @@
             if (res.ok) {
                 const data = await res.json();
                 sectorVacancies = data.data || [];
+            } else {
+                const errData = await res.json().catch(() => ({}));
+                showModal(
+                    "error",
+                    errData.message || "Erro ao carregar os setores da categoria.",
+                );
             }
         } catch (error) {
             console.error("Erro ao buscar setores da categoria", error);
+            showModal(
+                "error",
+                "Não foi possível conectar com o servidor para carregar os setores.",
+            );
         }
     }
 
@@ -248,8 +267,8 @@
                 activitable_type: activityType,
                 activitable_data: activitableData,
                 start_date: formData.start_date.includes("T")
-                    ? formData.start_date.replace("T", "") +" :00"
-                    : formData.start_date +" 00:00:00",
+                    ? formData.start_date.replace("T", " ") + ":00"
+                    : formData.start_date + " 00:00:00",
             };
 
             const method = isEditing ? "PUT" : "POST";
@@ -260,15 +279,19 @@
             const response = await fetch(url, {
                 method,
                 headers: {
-                    Authorization: `Bearer ${token}`, "Content-Type" : "application/json",
+                    Authorization: `Bearer ${token}`,
+                    "Content-Type": "application/json",
                     Accept: "application/json",
                 },
                 body: JSON.stringify(payload),
             });
 
             if (!response.ok) {
-                const data = await response.json();
-                throw new Error(data.message || "Erro ao salvar a atividade.");
+                const data = await response.json().catch(() => ({}));
+                const firstErr = data.errors
+                    ? Object.values(data.errors)[0]?.[0]
+                    : data.message;
+                throw new Error(firstErr || "Erro ao salvar a atividade.");
             }
 
             // Save sector vacancies if camping
@@ -276,14 +299,15 @@
                 activityType === "App\\Models\\Camping" &&
                 sectorVacancies.length > 0
             ) {
-                await Promise.all(
+                const sectorResponses = await Promise.all(
                     sectorVacancies.map((sv) =>
                         fetch(
                             `${API_URL}/v1/categories/${formData.category_id}/sectors/${sv.sector_id}`,
                             {
                                 method: "PUT",
                                 headers: {
-                                    Authorization: `Bearer ${token}`, "Content-Type" : "application/json",
+                                    Authorization: `Bearer ${token}`,
+                                    "Content-Type": "application/json",
                                     Accept: "application/json",
                                 },
                                 body: JSON.stringify({
@@ -294,13 +318,19 @@
                         ),
                     ),
                 );
+                if (sectorResponses.some((r) => !r.ok)) {
+                    throw new Error(
+                        "Atividade salva, mas houve erro ao atualizar as vagas de um ou mais setores.",
+                    );
+                }
             }
 
             onSaveSuccess();
         } catch (err) {
             const error = /** @type {Error} */ (err);
-            errorMessage = error.message || String(err);
+            errorMessage = error.message || "Erro ao salvar a atividade.";
             console.error(err);
+            showModal("error", errorMessage);
         } finally {
             loading = false;
         }

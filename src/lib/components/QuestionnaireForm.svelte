@@ -92,7 +92,10 @@
             }
 
         } catch (err) {
-            error = err.message;
+            error = err.message || "Erro ao carregar o questionário.";
+            if (showModal) {
+                showModal("error", error);
+            }
         } finally {
             loading = false;
         }
@@ -139,8 +142,11 @@
             });
 
             if (!res.ok) {
-                const data = await res.json();
-                throw new Error(data.message || "Erro ao enviar respostas.");
+                const data = await res.json().catch(() => ({}));
+                const errorMessage = data.errors
+                    ? Object.values(data.errors)[0]?.[0]
+                    : data.message;
+                throw new Error(errorMessage || "Erro ao enviar respostas.");
             }
 
             showModal("success", "Respostas enviadas com sucesso! Aguarde a avaliação dos conselheiros.", () => {
@@ -149,7 +155,10 @@
             });
             
         } catch (err) {
-            error = err.message;
+            error = err.message || "Erro ao enviar respostas.";
+            if (showModal) {
+                showModal("error", error);
+            }
         } finally {
             submitting = false;
         }

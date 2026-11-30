@@ -169,9 +169,18 @@
                 events = data.data || [];
                 eventsCurrentPage = data.meta?.current_page || 1;
                 eventsTotalPages = data.meta?.last_page || 1;
+            } else {
+                showModal(
+                    "error",
+                    data.message || "Erro ao buscar a lista de atividades.",
+                );
             }
         } catch (err) {
             console.error("Erro ao buscar atividades: ", err);
+            showModal(
+                "error",
+                "Não foi possível conectar com o servidor para carregar as atividades.",
+            );
         } finally {
             loading = false;
         }
@@ -192,9 +201,18 @@
             const data = await response.json();
             if (response.ok) {
                 subscriptions = data.data || [];
+            } else {
+                showModal(
+                    "error",
+                    data.message || "Erro ao buscar suas inscrições.",
+                );
             }
         } catch (err) {
             console.error("Erro ao buscar inscrições: ", err);
+            showModal(
+                "error",
+                "Não foi possível conectar com o servidor para carregar suas inscrições.",
+            );
         } finally {
             loading = false;
         }
@@ -354,7 +372,7 @@
         isProcessingPayment = true;
         try {
             if (createdSubscriptionId) {
-                await fetch(`${API_URL}/v1/subscriptions/${createdSubscriptionId}`, {
+                const res = await fetch(`${API_URL}/v1/subscriptions/${createdSubscriptionId}`, {
                     method: "PUT",
                     headers: {
                         Authorization: `Bearer ${token}`, "Content-Type" : "application/json",
@@ -362,9 +380,27 @@
                     },
                     body: JSON.stringify({ paid_the_fee: true })
                 });
+
+                if (!res.ok) {
+                    const errData = await res.json().catch(() => ({}));
+                    isProcessingPayment = false;
+                    showPaymentModal = false;
+                    showModal(
+                        "error",
+                        errData.message || "Erro ao confirmar o pagamento da inscrição.",
+                    );
+                    return;
+                }
             }
         } catch (err) {
             console.error("Erro ao simular pagamento: ", err);
+            isProcessingPayment = false;
+            showPaymentModal = false;
+            showModal(
+                "error",
+                "Não foi possível conectar com o servidor para processar o pagamento.",
+            );
+            return;
         }
         
         setTimeout(() => {
@@ -662,15 +698,15 @@
             />
         {:else if activeTab === "raffle" && isAdmin}
             <!-- Componente: Painel de Sorteio (Admin) -->
-            <RafflePanel {token} />
+            <RafflePanel {token} {showModal} {closeModal} />
         {:else if activeTab === "sectors" && isAdmin}
             <!-- Componente: Gerenciamento de Setores (Admin) -->
-            <SectorManager {token} />
+            <SectorManager {token} {showModal} {closeModal} />
         {:else if activeTab === "products" && isAdmin}
             <!-- Componente: Gerenciamento de Produtos (Admin) -->
             <ProductManager {token} {showModal} {closeModal} />
         {:else if activeTab === "questions_admin" && isAdmin}
-            <QuestionManager {token} />
+            <QuestionManager {token} {showModal} {closeModal} />
         {:else if activeTab === "counselor_review" && isAdmin}
             <ReviewPanel {token} {events} {showModal} {closeModal} />
         {:else if activeTab === "questionnaire" && selectedSubscriptionId}

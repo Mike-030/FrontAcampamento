@@ -3,6 +3,7 @@
     import logo from "../assets/LogoComunidadeSaoMiguel.png";
     import bgHero from "../assets/SaoMiguelArcanjo.png";
     import Navbar from "./components/Navbar.svelte";
+    import Modal from "./components/Modal.svelte";
 
     import { goto } from '$app/navigation';
 
@@ -23,6 +24,27 @@
     let loading = $state(false); // Indica carregamento ao enviar
     let error = $state(""); // Mensagem de erro (se houver)
     let success = $state(false); // Indica sucesso no cadastro
+
+    /** @type {{ isOpen: boolean, type: string, message: string, onConfirm: (() => void) | null }} */
+    let modalState = $state({
+        isOpen: false,
+        type: "error",
+        message: "",
+        onConfirm: null,
+    });
+
+    /**
+     * @param {string} type
+     * @param {string} message
+     * @param {(() => void) | null} onConfirm
+     */
+    function showModal(type, message, onConfirm = null) {
+        modalState = { isOpen: true, type, message, onConfirm };
+    }
+
+    function closeModal() {
+        modalState.isOpen = false;
+    }
 
     // Campos com máscara (visualização para o usuário)
     let maskedCpf = $state("");
@@ -89,6 +111,7 @@
         const rawCpf = maskedCpf.replace(/\D/g, "");
         if (rawCpf.length !== 11) {
             error = "Por favor, informe um CPF válido com 11 dígitos.";
+            showModal("error", error);
             loading = false;
             return;
         }
@@ -96,18 +119,21 @@
         const rawPhone = maskedPhone.replace(/\D/g, "");
         if (rawPhone.length < 10) {
             error = "Por favor, informe um número de celular válido.";
+            showModal("error", error);
             loading = false;
             return;
         }
 
         if (formData.name.length > 80) {
             error = "O nome é muito longo.";
+            showModal("error", error);
             loading = false;
             return;
         }
 
         if (formData.password !== formData.password_confirmation) {
             error = "As senhas não coincidem.";
+            showModal("error", error);
             loading = false;
             return;
         }
@@ -139,9 +165,11 @@
             } else {
                 error = data.message || "Erro ao realizar cadastro.";
                 if (data.errors) error = Object.values(data.errors)[0][0];
+                showModal("error", error);
             }
         } catch (err) {
             error = "Erro de conexão com o servidor.";
+            showModal("error", error);
         } finally {
             loading = false;
         }
@@ -703,6 +731,8 @@
         </div>
     </div>
 </div>
+
+<Modal {modalState} {closeModal} />
 
 <style>
     .no-scrollbar::-webkit-scrollbar {

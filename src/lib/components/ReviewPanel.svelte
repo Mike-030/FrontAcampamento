@@ -26,6 +26,10 @@
     let notification = $state({ show: false, type: "", message: "" });
 
     function showNotification(type, message) {
+        if (type === "error" && showModal) {
+            showModal("error", message);
+            return;
+        }
         notification = { show: true, type, message };
         setTimeout(() => {
             notification.show = false;
@@ -104,7 +108,8 @@
                 showNotification("success", "Inscrição aprovada com sucesso!");
                 fetchCampers();
             } else {
-                showNotification("error", "Erro ao aprovar inscrição.");
+                const errData = await res.json().catch(() => ({}));
+                showNotification("error", errData.message || "Erro ao aprovar inscrição.");
             }
         } catch (err) {
             console.error(err);
@@ -141,7 +146,8 @@
                 showNotification("success", "Inscrição rejeitada.");
                 fetchCampers();
             } else {
-                showNotification("error", "Erro ao rejeitar inscrição.");
+                const errData = await res.json().catch(() => ({}));
+                showNotification("error", errData.message || "Erro ao rejeitar inscrição.");
             }
         } catch (err) {
             console.error(err);

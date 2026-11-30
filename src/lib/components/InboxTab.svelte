@@ -31,9 +31,17 @@
             if (res.ok) {
                 const data = await res.json();
                 messages = data.data || [];
+            } else {
+                const errData = await res.json().catch(() => ({}));
+                if (showModal) {
+                    showModal("error", errData.message || "Erro ao carregar mensagens da caixa de entrada.");
+                }
             }
         } catch (err) {
             console.error(err);
+            if (showModal) {
+                showModal("error", "Não foi possível conectar com o servidor para carregar a caixa de entrada.");
+            }
         } finally {
             loading = false;
         }
@@ -49,12 +57,36 @@
                 messages = messages.map((m) =>
                     m.id === id ? { ...m, is_read: true } : m,
                 );
+            } else {
+                const errData = await res.json().catch(() => ({}));
+                if (showModal) {
+                    showModal("error", errData.message || "Erro ao marcar mensagem como lida.");
+                }
             }
-        } catch (err) {}
+        } catch (err) {
+            console.error(err);
+            if (showModal) {
+                showModal("error", "Erro de conexão ao marcar mensagem como lida.");
+            }
+        }
     }
 
-    async function deleteMessage(id) {
-        if (!confirm("Tem certeza que deseja excluir esta mensagem?")) return;
+    function deleteMessage(id, onDeleted = null) {
+        if (showModal && closeModal) {
+            showModal(
+                "confirm",
+                "Tem certeza que deseja excluir esta mensagem?",
+                () => {
+                    closeModal();
+                    performDeleteMessage(id, onDeleted);
+                },
+            );
+        } else {
+            performDeleteMessage(id, onDeleted);
+        }
+    }
+
+    async function performDeleteMessage(id, onDeleted = null) {
         try {
             const res = await fetch(`${API_URL}/v1/inbox-messages/${id}`, {
                 method: "DELETE",
@@ -62,8 +94,22 @@
             });
             if (res.ok) {
                 messages = messages.filter((m) => m.id !== id);
+                if (typeof onDeleted === "function") onDeleted();
+                if (showModal) {
+                    showModal("success", "Mensagem excluída com sucesso!");
+                }
+            } else {
+                const errData = await res.json().catch(() => ({}));
+                if (showModal) {
+                    showModal("error", errData.message || "Erro ao excluir a mensagem.");
+                }
             }
-        } catch (err) {}
+        } catch (err) {
+            console.error(err);
+            if (showModal) {
+                showModal("error", "Erro de conexão ao excluir a mensagem.");
+            }
+        }
     }
 
     async function handleCoupleAction(action) {
@@ -84,15 +130,23 @@
 
                 if (action === 'accept' && onCoupleInviteAccepted) {
                     onCoupleInviteAccepted(data.data);
-                } else {
-                    alert(data.message);
+                } else if (showModal) {
+                    showModal("success", data.message || "Ação concluída com sucesso!");
                 }
             } else {
-                const errorData = await res.json();
-                alert(errorData.message || "Erro ao processar convite.");
+                const errorData = await res.json().catch(() => ({}));
+                const errorMessage = errorData.errors
+                    ? Object.values(errorData.errors)[0]?.[0]
+                    : errorData.message;
+                if (showModal) {
+                    showModal("error", errorMessage || "Erro ao processar convite.");
+                }
             }
         } catch (err) {
-            alert("Erro de comunicação com o servidor.");
+            console.error(err);
+            if (showModal) {
+                showModal("error", "Erro de comunicação com o servidor.");
+            }
         } finally {
             loading = false;
         }
@@ -156,7 +210,7 @@
             Voltar para a lista
         </button>
         <div class="flex-1"></div>
-        <button onclick={() => { deleteMessage(viewingMessage.id); closeMessage(); }} aria-label="Excluir" class="flex items-center gap-2 px-4 py-2 rounded-xl text-red-500 hover:bg-red-500/10 transition-colors font-medium text-sm">
+        <button onclick={() => deleteMessage(viewingMessage.id, closeMessage)} aria-label="Excluir" class="flex items-center gap-2 px-4 py-2 rounded-xl text-red-500 hover:bg-red-500/10 transition-colors font-medium text-sm">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
             Excluir
         </button>

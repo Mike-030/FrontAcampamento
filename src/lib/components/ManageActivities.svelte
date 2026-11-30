@@ -72,10 +72,19 @@
                 const data = await res.json();
                 viewingAnswers = data.data || [];
             } else {
+                const errData = await res.json().catch(() => ({}));
                 console.error("Erro ao buscar respostas");
+                showModal(
+                    "error",
+                    errData.message || "Erro ao buscar respostas do formulário.",
+                );
             }
         } catch (err) {
             console.error(err);
+            showModal(
+                "error",
+                "Erro de conexão ao buscar respostas do formulário.",
+            );
         } finally {
             loadingAnswers = false;
         }
@@ -156,7 +165,11 @@
                 showModal("success", "Formulário devolvido com sucesso!");
                 closeFormModal();
             } else {
-                showModal("error", "Erro ao devolver o formulário.");
+                const errData = await res.json().catch(() => ({}));
+                const errorMessage = errData.errors
+                    ? Object.values(errData.errors)[0]?.[0]
+                    : errData.message;
+                showModal("error", errorMessage || "Erro ao devolver o formulário.");
             }
         } catch (e) {
             showModal("error", "Erro de conexão ao devolver formulário.");
@@ -182,9 +195,19 @@
             if (res.ok) {
                 const data = await res.json();
                 selectionMethods = data.data || [];
+            } else {
+                const errData = await res.json().catch(() => ({}));
+                showModal(
+                    "error",
+                    errData.message || "Erro ao carregar métodos de seleção.",
+                );
             }
         } catch (err) {
             console.error("Erro ao buscar métodos de seleção: ", err);
+            showModal(
+                "error",
+                "Não foi possível conectar com o servidor para carregar os métodos de seleção.",
+            );
         }
     }
 
@@ -292,9 +315,17 @@
             } else {
                 console.error("Erro ao buscar inscritos", data);
                 subscribersList = [];
+                showModal(
+                    "error",
+                    data.message || "Erro ao buscar a lista de inscritos.",
+                );
             }
         } catch (err) {
             console.error("Erro de conexão", err);
+            showModal(
+                "error",
+                "Não foi possível conectar com o servidor para carregar os inscritos.",
+            );
         } finally {
             loadingSubscribers = false;
         }

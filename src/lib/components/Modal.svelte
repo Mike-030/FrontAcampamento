@@ -84,6 +84,29 @@
                     <h3 class="text-2xl font-black text-yellow-500 mb-3">
                         Atenção
                     </h3>
+                <!-- Variação: Modal de Informação / Aviso -->
+                {:else if modalState.type === "info"}
+                    <div
+                        class="w-16 h-16 rounded-full bg-brand/10 flex items-center justify-center mb-6 text-brand border border-brand/20"
+                    >
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            class="h-8 w-8"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="2"
+                                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                            />
+                        </svg>
+                    </div>
+                    <h3 class="text-2xl font-black text-brand mb-3">
+                        Aviso
+                    </h3>
                 {/if}
 
 
@@ -118,10 +141,12 @@
                             if (modalState.onConfirm) modalState.onConfirm();
                             closeModal();
                         }}
-                        class="w-full py-3.5 rounded-xl text-sm font-black uppercase tracking-wider transition-all {modalState.type ===
+                        class="w-full py-3.5 rounded-xl text-sm font-black uppercase tracking-wider transition-all cursor-pointer {modalState.type ===
                        'error'
                             ? 'bg-red-500 hover:bg-red-600 text-white'
-                            : 'bg-green-500 hover:bg-green-600 text-white'}"
+                            : modalState.type === 'info'
+                              ? 'bg-brand hover:brightness-110 text-white'
+                              : 'bg-green-500 hover:bg-green-600 text-white'}"
                     >
                         Entendi
                     </button>

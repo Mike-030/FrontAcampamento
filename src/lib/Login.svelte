@@ -120,9 +120,12 @@
                 onClose();
                 onSuccess();
             } else {
+                const errorMessage = data.errors
+                    ? Object.values(data.errors)[0]?.[0]
+                    : data.message;
                 showModal(
-                   "error",
-                    data.message || "CPF ou senha incorretos.",
+                    "error",
+                    errorMessage || "CPF ou senha incorretos.",
                 );
             }
         } catch (err) {

@@ -1,6 +1,7 @@
 <script>
     import { onMount } from "svelte";
     import { token as auth_token } from "$lib/stores/auth.js";
+    import Modal from "./Modal.svelte";
 
     let {
         activeTab = $bindable(""),
@@ -14,6 +15,26 @@
     let messages = $state([]);
     let isOpen = $state(false);
     let loading = $state(false);
+
+    /** @type {{ isOpen: boolean, type: string, message: string, onConfirm: (() => void) | null }} */
+    let modalState = $state({
+        isOpen: false,
+        type: "error",
+        message: "",
+        onConfirm: null,
+    });
+
+    /**
+     * @param {string} type
+     * @param {string} message
+     */
+    function showErrorModal(type, message) {
+        modalState = { isOpen: true, type, message, onConfirm: null };
+    }
+
+    function closeErrorModal() {
+        modalState.isOpen = false;
+    }
 
     let unreadCount = $derived(messages.filter((m) => !m.is_read).length);
 
@@ -31,9 +52,19 @@
             if (res.ok) {
                 const data = await res.json();
                 messages = data.data || [];
+            } else {
+                const errData = await res.json().catch(() => ({}));
+                showErrorModal(
+                    "error",
+                    errData.message || "Erro ao carregar notificações.",
+                );
             }
         } catch (err) {
             console.error("Erro ao buscar mensagens do inbox", err);
+            showErrorModal(
+                "error",
+                "Não foi possível conectar com o servidor para carregar notificações.",
+            );
         } finally {
             loading = false;
         }
@@ -50,9 +81,19 @@
                 messages = messages.map((m) =>
                     m.id === id ? { ...m, is_read: true } : m,
                 );
+            } else {
+                const errData = await res.json().catch(() => ({}));
+                showErrorModal(
+                    "error",
+                    errData.message || "Erro ao marcar notificação como lida.",
+                );
             }
         } catch (err) {
             console.error("Erro ao marcar mensagem como lida", err);
+            showErrorModal(
+                "error",
+                "Não foi possível conectar com o servidor.",
+            );
         }
     }
 
@@ -76,9 +117,19 @@
             });
             if (res.ok) {
                 messages = messages.map((m) => ({ ...m, is_read: true }));
+            } else {
+                const errData = await res.json().catch(() => ({}));
+                showErrorModal(
+                    "error",
+                    errData.message || "Erro ao marcar todas as notificações como lidas.",
+                );
             }
         } catch (err) {
             console.error("Erro ao marcar todas como lidas", err);
+            showErrorModal(
+                "error",
+                "Não foi possível conectar com o servidor.",
+            );
         }
     }
 
@@ -215,3 +266,5 @@
         </div>
     {/if}
 </div>
+
+<Modal {modalState} closeModal={closeErrorModal} />

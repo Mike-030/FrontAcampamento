@@ -1,7 +1,7 @@
 <script>
     import { onMount } from "svelte";
 
-    let { token } = $props();
+    let { token, showModal = null, closeModal = null } = $props();
 
     /** @type {any[]} */
     let sectors = $state([]);
@@ -49,9 +49,15 @@
             if (sectorsRes.ok) {
                 const sectorsData = await sectorsRes.json();
                 sectors = sectorsData.data || [];
+            } else {
+                const errData = await sectorsRes.json().catch(() => ({}));
+                showNotification("error", errData.message || "Erro ao carregar setores.");
             }
             if (categoriesRes.ok) {
                 categories = await categoriesRes.json();
+            } else {
+                const errData = await categoriesRes.json().catch(() => ({}));
+                showNotification("error", errData.message || "Erro ao carregar categorias.");
             }
         } catch (error) {
             showNotification("error", "Erro ao carregar dados.");
@@ -73,6 +79,7 @@
                 headers: {
                     "Content-Type": "application/json",
                     Authorization: `Bearer ${token}`,
+                    Accept: "application/json",
                 },
                 body: JSON.stringify(sectorForm),
             });
@@ -85,7 +92,11 @@
                 sectorForm = { id: null, name: "", place: "Interno" };
                 await fetchData();
             } else {
-                showNotification("error", "Erro ao salvar setor.");
+                const errData = await res.json().catch(() => ({}));
+                const errMsg = errData.errors
+                    ? Object.values(errData.errors)[0]?.[0]
+                    : errData.message;
+                showNotification("error", errMsg || "Erro ao salvar setor.");
             }
         } catch (error) {
             showNotification("error", "Erro de conexão.");
@@ -98,19 +109,37 @@
     }
 
     /** @param {number} id */
-    async function deleteSector(id) {
-        if (!confirm("Tem certeza que deseja excluir este setor?")) return;
+    function deleteSector(id) {
+        if (showModal && closeModal) {
+            showModal(
+                "confirm",
+                "Tem certeza que deseja excluir este setor?",
+                () => {
+                    closeModal();
+                    performDeleteSector(id);
+                },
+            );
+        } else {
+            performDeleteSector(id);
+        }
+    }
 
+    /** @param {number} id */
+    async function performDeleteSector(id) {
         try {
             const res = await fetch(`${API_URL}/v1/sectors/${id}`, {
                 method: "DELETE",
-                headers: { Authorization: `Bearer ${token}` },
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    Accept: "application/json",
+                },
             });
             if (res.ok) {
                 showNotification("success", "Setor excluído com sucesso!");
                 await fetchData();
             } else {
-                showNotification("error", "Erro ao excluir setor.");
+                const errData = await res.json().catch(() => ({}));
+                showNotification("error", errData.message || "Erro ao excluir setor.");
             }
         } catch (error) {
             showNotification("error", "Erro de conexão.");
@@ -131,6 +160,7 @@
                     headers: {
                         "Content-Type": "application/json",
                         Authorization: `Bearer ${token}`,
+                        Accept: "application/json",
                     },
                     body: JSON.stringify({
                         sector_id: linkForm.sector_id,
@@ -145,10 +175,13 @@
                 linkForm = { sector_id: "", base_vacancies: 0 };
                 await fetchData();
             } else {
-                const errData = await res.json();
+                const errData = await res.json().catch(() => ({}));
+                const errMsg = errData.errors
+                    ? Object.values(errData.errors)[0]?.[0]
+                    : errData.message;
                 showNotification(
                     "error",
-                    errData.message || "Erro ao vincular setor.",
+                    errMsg || "Erro ao vincular setor.",
                 );
             }
         } catch (error) {
@@ -157,21 +190,33 @@
     }
 
     /** @param {number} sectorId */
-    async function unlinkSector(sectorId) {
+    function unlinkSector(sectorId) {
         if (!selectedCategoryId) return;
-        if (
-            !confirm(
+        if (showModal && closeModal) {
+            showModal(
+                "confirm",
                 "Tem certeza que deseja desvincular este setor desta categoria?",
-            )
-        )
-            return;
+                () => {
+                    closeModal();
+                    performUnlinkSector(sectorId);
+                },
+            );
+        } else {
+            performUnlinkSector(sectorId);
+        }
+    }
 
+    /** @param {number} sectorId */
+    async function performUnlinkSector(sectorId) {
         try {
             const res = await fetch(
                 `${API_URL}/v1/categories/${selectedCategoryId}/sectors/${sectorId}`,
                 {
                     method: "DELETE",
-                    headers: { Authorization: `Bearer ${token}` },
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        Accept: "application/json",
+                    },
                 },
             );
 
@@ -179,7 +224,8 @@
                 showNotification("success", "Setor desvinculado com sucesso!");
                 await fetchData();
             } else {
-                showNotification("error", "Erro ao desvincular setor.");
+                const errData = await res.json().catch(() => ({}));
+                showNotification("error", errData.message || "Erro ao desvincular setor.");
             }
         } catch (error) {
             showNotification("error", "Erro de conexão.");
@@ -191,6 +237,10 @@
      * @param {string} message
      */
     function showNotification(type, message) {
+        if (type === "error" && showModal) {
+            showModal("error", message);
+            return;
+        }
         notification = { show: true, type, message };
         setTimeout(() => {
             notification.show = false;

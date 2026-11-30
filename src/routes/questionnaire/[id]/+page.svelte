@@ -3,6 +3,7 @@
     import { goto } from '$app/navigation';
     import { page } from '$app/stores';
     import Navbar from '$lib/components/Navbar.svelte';
+    import Modal from '$lib/components/Modal.svelte';
 
     const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000/api";
     let token = "";
@@ -10,6 +11,21 @@
     let loading = true;
     let submitting = false;
     let error = "";
+
+    let modalState = {
+        isOpen: false,
+        type: "error",
+        message: "",
+        onConfirm: null,
+    };
+
+    function showModal(type, message, onConfirm = null) {
+        modalState = { isOpen: true, type, message, onConfirm };
+    }
+
+    function closeModal() {
+        modalState = { ...modalState, isOpen: false };
+    }
     
     let preRegistrationId = $page.params.id;
     let preRegistration = null;
@@ -68,7 +84,8 @@
             });
 
         } catch (err) {
-            error = err.message;
+            error = err.message || "Erro ao carregar questionário.";
+            showModal("error", error);
         } finally {
             loading = false;
         }
@@ -105,15 +122,22 @@
             });
 
             if (!res.ok) {
-                const data = await res.json();
-                throw new Error(data.message || "Erro ao enviar respostas.");
+                const data = await res.json().catch(() => ({}));
+                const errorMessage = data.errors
+                    ? Object.values(data.errors)[0]?.[0]
+                    : data.message;
+                throw new Error(errorMessage || "Erro ao enviar respostas.");
             }
 
-            alert("Respostas enviadas com sucesso! Aguarde a avaliação dos conselheiros.");
-            goto("/dashboard");
+            showModal(
+                "success",
+                "Respostas enviadas com sucesso! Aguarde a avaliação dos conselheiros.",
+                () => goto("/dashboard"),
+            );
             
         } catch (err) {
-            error = err.message;
+            error = err.message || "Erro ao enviar respostas.";
+            showModal("error", error);
         } finally {
             submitting = false;
         }
@@ -191,3 +215,5 @@
         {/if}
     </div>
 </div>
+
+<Modal {modalState} {closeModal} />

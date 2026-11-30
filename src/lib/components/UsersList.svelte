@@ -78,9 +78,19 @@
             if (res.ok) {
                 const data = await res.json();
                 selectionMethods = data.data || [];
+            } else {
+                const errData = await res.json().catch(() => ({}));
+                showModal(
+                    "error",
+                    errData.message || "Erro ao carregar métodos de seleção.",
+                );
             }
         } catch (err) {
             console.error("Erro ao buscar métodos de seleção: ", err);
+            showModal(
+                "error",
+                "Erro de conexão ao carregar métodos de seleção.",
+            );
         }
     }
 
@@ -104,9 +114,17 @@
                 totalPages = data.meta?.last_page || 1;
             } else {
                 console.error("Erro ao buscar usuários: ", data);
+                showModal(
+                    "error",
+                    data.message || "Erro ao buscar a lista de usuários.",
+                );
             }
         } catch (err) {
             console.error("Erro de conexão: ", err);
+            showModal(
+                "error",
+                "Não foi possível conectar com o servidor para carregar os usuários.",
+            );
         } finally {
             loadingUsers = false;
         }
@@ -129,9 +147,17 @@
                 userSubscriptions = data.data || [];
             } else {
                 console.error("Erro ao buscar inscrições: ", data);
+                showModal(
+                    "error",
+                    data.message || "Erro ao buscar as inscrições do usuário.",
+                );
             }
         } catch (err) {
             console.error("Erro de conexão: ", err);
+            showModal(
+                "error",
+                "Não foi possível conectar com o servidor para carregar as inscrições.",
+            );
         } finally {
             loadingSubscriptions = false;
         }

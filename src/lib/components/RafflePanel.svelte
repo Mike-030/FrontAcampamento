@@ -1,5 +1,5 @@
 <script>
-    let { token } = $props();
+    let { token, showModal = null, closeModal = null } = $props();
 
     /** @type {any[]} */
     let campings = $state([]);
@@ -42,9 +42,20 @@
             const data = await response.json();
             if (response.ok) {
                 campings = data.data || [];
+            } else if (showModal) {
+                showModal(
+                    "error",
+                    data.message || "Erro ao carregar os dados de sorteio.",
+                );
             }
         } catch (err) {
             console.error("Erro ao buscar dados de sorteio: ", err);
+            if (showModal) {
+                showModal(
+                    "error",
+                    "Não foi possível conectar com o servidor para carregar os sorteios.",
+                );
+            }
         } finally {
             loading = false;
         }
@@ -74,21 +85,27 @@
                 };
                 await fetchRaffleData(showPast);
             } else {
+                const errMsg = data.errors
+                    ? Object.values(data.errors)[0]?.[0]
+                    : data.message || "Erro ao realizar o sorteio.";
                 notification = {
                     show: true,
                     type: "error",
-                    message: data.message || "Erro ao realizar o sorteio.",
+                    message: errMsg,
                     details: null,
                 };
+                if (showModal) showModal("error", errMsg);
             }
         } catch (err) {
             console.error("Erro ao realizar sorteio: ", err);
+            const errMsg = "Não foi possível conectar com o servidor.";
             notification = {
                 show: true,
                 type: "error",
-                message: "Não foi possível conectar com o servidor.",
+                message: errMsg,
                 details: null,
             };
+            if (showModal) showModal("error", errMsg);
         } finally {
             raffleLoading = null;
         }
@@ -118,22 +135,27 @@
                 };
                 await fetchRaffleData(showPast);
             } else {
+                const errMsg = data.errors
+                    ? Object.values(data.errors)[0]?.[0]
+                    : data.message || "Erro ao realizar o sorteio de servos.";
                 notification = {
                     show: true,
                     type: "error",
-                    message:
-                        data.message || "Erro ao realizar o sorteio de servos.",
+                    message: errMsg,
                     details: null,
                 };
+                if (showModal) showModal("error", errMsg);
             }
         } catch (err) {
             console.error("Erro ao realizar sorteio de servos: ", err);
+            const errMsg = "Não foi possível conectar com o servidor.";
             notification = {
                 show: true,
                 type: "error",
-                message: "Não foi possível conectar com o servidor.",
+                message: errMsg,
                 details: null,
             };
+            if (showModal) showModal("error", errMsg);
         } finally {
             raffleLoading = null;
         }
@@ -186,9 +208,20 @@
             const data = await response.json();
             if (response.ok) {
                 listData = data.data || [];
+            } else if (showModal) {
+                showModal(
+                    "error",
+                    data.message || "Erro ao carregar a lista do sorteio.",
+                );
             }
         } catch (err) {
             console.error(err);
+            if (showModal) {
+                showModal(
+                    "error",
+                    "Erro de conexão ao carregar a lista do sorteio.",
+                );
+            }
         } finally {
             listLoading = false;
         }

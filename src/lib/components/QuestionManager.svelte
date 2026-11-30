@@ -1,7 +1,7 @@
 <script>
     import { onMount } from "svelte";
 
-    let { token } = $props();
+    let { token, showModal = null, closeModal = null } = $props();
 
     const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000/api";
 
@@ -29,6 +29,10 @@
      * @param {string} message
      */
     function showNotification(type, message) {
+        if (type === "error" && showModal) {
+            showModal("error", message);
+            return;
+        }
         notification = { show: true, type, message };
         setTimeout(() => {
             notification.show = false;
@@ -59,11 +63,15 @@
                 }),
             ]);
 
-            const catData = await catRes.json();
-            const qData = await qRes.json();
+            if (!catRes.ok || !qRes.ok) {
+                showNotification("error", "Erro ao carregar perguntas e categorias.");
+            } else {
+                const catData = await catRes.json();
+                const qData = await qRes.json();
 
-            categories = Array.isArray(catData) ? catData : (catData.data || []);
-            questions = qData.data || [];
+                categories = Array.isArray(catData) ? catData : (catData.data || []);
+                questions = qData.data || [];
+            }
         } catch (err) {
             console.error("Error fetching data:", err);
             showNotification("error", "Erro ao carregar dados.");
@@ -132,11 +140,14 @@
                 await fetchData();
                 resetForm();
             } else {
-                const errorText = await res.text();
-                console.error("Save error:", errorText);
+                const errData = await res.json().catch(() => ({}));
+                const errMsg = errData.errors
+                    ? Object.values(errData.errors)[0]?.[0]
+                    : errData.message;
+                console.error("Save error:", errData);
                 showNotification(
                     "error",
-                    "Erro ao salvar pergunta: " + errorText,
+                    errMsg || "Erro ao salvar pergunta.",
                 );
             }
         } catch (err) {
@@ -145,8 +156,22 @@
         }
     }
 
-    async function deleteQuestion(id) {
-        if (!confirm("Tem certeza que deseja excluir esta pergunta?")) return;
+    function deleteQuestion(id) {
+        if (showModal && closeModal) {
+            showModal(
+                "confirm",
+                "Tem certeza que deseja excluir esta pergunta?",
+                () => {
+                    closeModal();
+                    performDeleteQuestion(id);
+                },
+            );
+        } else {
+            performDeleteQuestion(id);
+        }
+    }
+
+    async function performDeleteQuestion(id) {
         try {
             const res = await fetch(`${API_URL}/v1/questions/${id}`, {
                 method: "DELETE",
@@ -159,7 +184,8 @@
                 showNotification("success", "Pergunta excluída com sucesso!");
                 await fetchData();
             } else {
-                showNotification("error", "Erro ao excluir pergunta.");
+                const errData = await res.json().catch(() => ({}));
+                showNotification("error", errData.message || "Erro ao excluir pergunta.");
             }
         } catch (err) {
             console.error(err);
@@ -181,6 +207,7 @@
                     headers: {
                         "Content-Type": "application/json",
                         Authorization: `Bearer ${token}`,
+                        Accept: "application/json",
                     },
                     body: JSON.stringify({
                         question_id: linkForm.question_id,
@@ -193,10 +220,13 @@
                 await fetchData();
                 linkForm.question_id = "";
             } else {
-                const errData = await res.json();
+                const errData = await res.json().catch(() => ({}));
+                const errMsg = errData.errors
+                    ? Object.values(errData.errors)[0]?.[0]
+                    : errData.message;
                 showNotification(
                     "error",
-                    errData.message || "Erro ao vincular pergunta.",
+                    errMsg || "Erro ao vincular pergunta.",
                 );
             }
         } catch (err) {
@@ -205,21 +235,32 @@
         }
     }
 
-    async function unlinkQuestionFromCategory(questionId) {
+    function unlinkQuestionFromCategory(questionId) {
         if (!selectedCategoryId) return;
-        if (
-            !confirm(
+        if (showModal && closeModal) {
+            showModal(
+                "confirm",
                 "Tem certeza que deseja desvincular esta pergunta da categoria atual?",
-            )
-        )
-            return;
+                () => {
+                    closeModal();
+                    performUnlinkQuestionFromCategory(questionId);
+                },
+            );
+        } else {
+            performUnlinkQuestionFromCategory(questionId);
+        }
+    }
 
+    async function performUnlinkQuestionFromCategory(questionId) {
         try {
             const res = await fetch(
                 `${API_URL}/v1/categories/${selectedCategoryId}/questions/${questionId}`,
                 {
                     method: "DELETE",
-                    headers: { Authorization: `Bearer ${token}` },
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        Accept: "application/json",
+                    },
                 },
             );
 
@@ -230,7 +271,8 @@
                 );
                 await fetchData();
             } else {
-                showNotification("error", "Erro ao desvincular pergunta.");
+                const errData = await res.json().catch(() => ({}));
+                showNotification("error", errData.message || "Erro ao desvincular pergunta.");
             }
         } catch (err) {
             console.error(err);

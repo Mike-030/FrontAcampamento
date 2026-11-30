@@ -7,6 +7,7 @@
     import logo from "../assets/LogoComunidadeSaoMiguel.png";
     import bgHero from "../assets/SaoMiguelArcanjo.png";
     import Login from "./Login.svelte";
+    import Modal from "./components/Modal.svelte";
     import Navbar from "./components/Navbar.svelte";
     import PeriodCarouselGroup from "./components/PeriodCarouselGroup.svelte";
     import ProductsCarousel from "./components/ProductsCarousel.svelte";
@@ -25,6 +26,27 @@
 
     let isLoginModalOpen = $state(false);
     let isWhatsAppModalOpen = $state(false);
+
+    /** @type {{ isOpen: boolean, type: string, message: string, onConfirm: (() => void) | null }} */
+    let modalState = $state({
+        isOpen: false,
+        type: "error",
+        message: "",
+        onConfirm: null,
+    });
+
+    /**
+     * @param {string} type
+     * @param {string} message
+     * @param {(() => void) | null} onConfirm
+     */
+    function showModal(type, message, onConfirm = null) {
+        modalState = { isOpen: true, type, message, onConfirm };
+    }
+
+    function closeModal() {
+        modalState.isOpen = false;
+    }
 
     let isLoggedIn = $derived(Boolean($token));
 
@@ -121,6 +143,7 @@
             console.error("Erro ao carregar atividades públicas: ", err);
             fetchError =
                 "Não foi possível conectar ao servidor para exibir a programação.";
+            showModal("error", fetchError);
         } finally {
             loading = false;
         }
@@ -138,9 +161,19 @@
             if (response.ok) {
                 const payload = await response.json();
                 products = payload.data || [];
+            } else {
+                const errData = await response.json().catch(() => ({}));
+                showModal(
+                    "error",
+                    errData.message || "Não foi possível carregar os produtos.",
+                );
             }
         } catch (err) {
             console.error("Erro ao carregar produtos públicos: ", err);
+            showModal(
+                "error",
+                "Não foi possível conectar ao servidor para exibir os produtos.",
+            );
         } finally {
             loadingProducts = false;
         }
@@ -432,3 +465,6 @@
     isOpen={isWhatsAppModalOpen}
     onClose={() => (isWhatsAppModalOpen = false)}
 />
+
+<!-- MODAL DE AVISOS E ERROS -->
+<Modal {modalState} {closeModal} />
