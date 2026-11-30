@@ -1,6 +1,7 @@
 <script>
     import { onMount } from "svelte";
     import Modal from "./Modal.svelte";
+    import { user as authUser, updateUser } from "$lib/stores/auth.js";
 
     let { token } = $props();
 
@@ -8,6 +9,7 @@
 
     let users = $state([]);
     let loadingUsers = $state(true);
+    let updatingRoleUserId = $state(null);
     let searchQuery = $state("");
     let currentPage = $state(1);
     let totalPages = $state(1);
@@ -175,6 +177,101 @@
         editingSubscription = null;
     }
 
+    /**
+     * @param {any} targetUser
+     * @param {'is_admin' | 'is_counselor'} roleField
+     */
+    function requestToggleRole(targetUser, roleField) {
+        const isAdminRole = roleField === "is_admin";
+        const roleLabel = isAdminRole ? "Administrador" : "Conselheiro";
+        const currentlyHasRole = Boolean(targetUser[roleField]);
+
+        if (isAdminRole && currentlyHasRole && $authUser?.id === targetUser.id) {
+            showModal(
+                "error",
+                "Você não pode remover o seu próprio cargo de administrador.",
+            );
+            return;
+        }
+
+        const confirmMessage = currentlyHasRole
+            ? `Tem certeza que deseja remover o cargo de ${roleLabel} de "${targetUser.name}"?`
+            : `Tem certeza que deseja promover "${targetUser.name}" ao cargo de ${roleLabel}?`;
+
+        showModal("confirm", confirmMessage, async () => {
+            closeModal();
+            await executeToggleRole(targetUser, roleField, !currentlyHasRole);
+        });
+    }
+
+    /**
+     * @param {any} targetUser
+     * @param {'is_admin' | 'is_counselor'} roleField
+     * @param {boolean} newValue
+     */
+    async function executeToggleRole(targetUser, roleField, newValue) {
+        const roleLabel =
+            roleField === "is_admin" ? "Administrador" : "Conselheiro";
+
+        try {
+            updatingRoleUserId = targetUser.id;
+            const response = await fetch(
+                `${API_URL}/v1/users/${targetUser.id}`,
+                {
+                    method: "PUT",
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                        "Content-Type": "application/json",
+                        Accept: "application/json",
+                    },
+                    body: JSON.stringify({ [roleField]: newValue }),
+                },
+            );
+
+            const data = await response.json().catch(() => ({}));
+
+            if (response.ok) {
+                const updated = data.data || {
+                    ...targetUser,
+                    [roleField]: newValue,
+                };
+                users = users.map((u) =>
+                    u.id === targetUser.id ? { ...u, ...updated } : u,
+                );
+                if (selectedUser && selectedUser.id === targetUser.id) {
+                    selectedUser = { ...selectedUser, ...updated };
+                }
+                if ($authUser?.id === targetUser.id) {
+                    updateUser({ ...$authUser, ...updated });
+                }
+
+                showModal(
+                    "success",
+                    newValue
+                        ? `"${targetUser.name}" foi promovido(a) a ${roleLabel} com sucesso!`
+                        : `Cargo de ${roleLabel} removido de "${targetUser.name}" com sucesso!`,
+                );
+            } else {
+                const errorMessage = data.errors
+                    ? Object.values(data.errors)[0]?.[0]
+                    : data.message;
+                showModal(
+                    "error",
+                    errorMessage ||
+                        `Erro ao atualizar o cargo de ${roleLabel}.`,
+                );
+            }
+        } catch (err) {
+            console.error("Erro ao alterar cargo do usuário: ", err);
+            showModal(
+                "error",
+                "Não foi possível conectar com o servidor para alterar o cargo.",
+            );
+        } finally {
+            updatingRoleUserId = null;
+        }
+    }
+
     function editSubscription(sub) {
         editingSubscription = { ...sub };
     }
@@ -330,6 +427,10 @@
                                         >CPF</th
                                     >
                                     <th
+                                        class="px-6 py-4 font-bold text-text-secondary"
+                                        >Cargos</th
+                                    >
+                                    <th
                                         class="px-6 py-4 font-bold text-text-secondary text-right"
                                         >Ações</th
                                     >
@@ -348,17 +449,83 @@
                                             >{user.masked_cpf ||
                                                 formatCPF(user.cpf)}</td
                                         >
+                                        <td class="px-6 py-4">
+                                            <div class="flex flex-wrap gap-1.5">
+                                                {#if user.is_admin}
+                                                    <span
+                                                        class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-brand/15 text-brand border border-brand/30"
+                                                    >
+                                                        Admin
+                                                    </span>
+                                                {/if}
+                                                {#if user.is_counselor}
+                                                    <span
+                                                        class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30"
+                                                    >
+                                                        Conselheiro
+                                                    </span>
+                                                {/if}
+                                                {#if !user.is_admin && !user.is_counselor}
+                                                    <span
+                                                        class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-bg-primary text-text-secondary border border-border-ui"
+                                                    >
+                                                        Usuário
+                                                    </span>
+                                                {/if}
+                                            </div>
+                                        </td>
                                         <td
-                                            class="px-6 py-4 flex justify-end gap-2"
+                                            class="px-6 py-4"
                                         >
-                                            <button
-                                                onclick={() =>
-                                                    viewUserProfile(user)}
-                                                class="px-5 py-2 bg-text-primary text-bg-primary rounded-full text-[10px] font-bold hover:bg-brand hover:text-white transition-all"
-                                                title="Ver Perfil"
-                                            >
-                                                Ver Perfil
-                                            </button>
+                                            <div class="flex flex-wrap justify-end gap-2">
+                                                <button
+                                                    type="button"
+                                                    disabled={updatingRoleUserId === user.id || (user.is_admin && $authUser?.id === user.id)}
+                                                    onclick={() =>
+                                                        requestToggleRole(
+                                                            user,
+                                                            "is_admin",
+                                                        )}
+                                                    class="px-3.5 py-2 rounded-full text-[10px] font-bold transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed {user.is_admin
+                                                        ? 'bg-red-500/10 text-red-500 border border-red-500/25 hover:bg-red-500 hover:text-white'
+                                                        : 'bg-brand/10 text-brand border border-brand/30 hover:bg-brand hover:text-white'}"
+                                                    title={user.is_admin
+                                                        ? "Remover cargo de Administrador"
+                                                        : "Promover a Administrador"}
+                                                >
+                                                    {user.is_admin
+                                                        ? "Remover Admin"
+                                                        : "Promover Admin"}
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    disabled={updatingRoleUserId === user.id}
+                                                    onclick={() =>
+                                                        requestToggleRole(
+                                                            user,
+                                                            "is_counselor",
+                                                        )}
+                                                    class="px-3.5 py-2 rounded-full text-[10px] font-bold transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed {user.is_counselor
+                                                        ? 'bg-red-500/10 text-red-500 border border-red-500/25 hover:bg-red-500 hover:text-white'
+                                                        : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-600 hover:text-white'}"
+                                                    title={user.is_counselor
+                                                        ? "Remover cargo de Conselheiro"
+                                                        : "Promover a Conselheiro"}
+                                                >
+                                                    {user.is_counselor
+                                                        ? "Remover Conselheiro"
+                                                        : "Promover Conselheiro"}
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onclick={() =>
+                                                        viewUserProfile(user)}
+                                                    class="px-5 py-2 bg-text-primary text-bg-primary rounded-full text-[10px] font-bold hover:bg-brand hover:text-white transition-all cursor-pointer"
+                                                    title="Ver Perfil"
+                                                >
+                                                    Ver Perfil
+                                                </button>
+                                            </div>
                                         </td>
                                     </tr>
                                 {/each}
@@ -413,7 +580,32 @@
             <div
                 class="bg-bg-secondary border border-border-ui p-8 rounded-[2.5rem] mb-8"
             >
-                <h2 class="text-2xl font-black mb-6">Informações do Usuário</h2>
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                    <h2 class="text-2xl font-black">Informações do Usuário</h2>
+                    <div class="flex flex-wrap gap-2">
+                        {#if selectedUser.is_admin}
+                            <span
+                                class="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-brand/15 text-brand border border-brand/30"
+                            >
+                                Administrador
+                            </span>
+                        {/if}
+                        {#if selectedUser.is_counselor}
+                            <span
+                                class="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30"
+                            >
+                                Conselheiro
+                            </span>
+                        {/if}
+                        {#if !selectedUser.is_admin && !selectedUser.is_counselor}
+                            <span
+                                class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-bg-primary text-text-secondary border border-border-ui"
+                            >
+                                Usuário
+                            </span>
+                        {/if}
+                    </div>
+                </div>
                 <div
                     class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
                 >
@@ -510,13 +702,44 @@
                     {/if}
                 </div>
                 
-                <div class="mt-6 pt-6 border-t border-border-ui">
+                <div class="mt-6 pt-6 border-t border-border-ui flex flex-wrap items-center gap-3">
                     <button
+                        type="button"
                         onclick={() => viewDocument(selectedUser)}
-                        class="px-6 py-3 bg-brand text-white font-bold rounded-xl hover:brightness-110 transition-all flex items-center gap-2"
+                        class="px-6 py-3 bg-brand text-white font-bold rounded-xl hover:brightness-110 transition-all flex items-center gap-2 cursor-pointer"
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
                         Ver Documento
+                    </button>
+
+                    <button
+                        type="button"
+                        disabled={updatingRoleUserId === selectedUser.id || (selectedUser.is_admin && $authUser?.id === selectedUser.id)}
+                        onclick={() =>
+                            requestToggleRole(selectedUser, "is_admin")}
+                        class="px-6 py-3 font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed {selectedUser.is_admin
+                            ? 'bg-red-500/10 text-red-500 border border-red-500/25 hover:bg-red-500 hover:text-white'
+                            : 'bg-brand/10 text-brand border border-brand/30 hover:bg-brand hover:text-white'}"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        {selectedUser.is_admin
+                            ? "Remover Admin"
+                            : "Promover Admin"}
+                    </button>
+
+                    <button
+                        type="button"
+                        disabled={updatingRoleUserId === selectedUser.id}
+                        onclick={() =>
+                            requestToggleRole(selectedUser, "is_counselor")}
+                        class="px-6 py-3 font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed {selectedUser.is_counselor
+                            ? 'bg-red-500/10 text-red-500 border border-red-500/25 hover:bg-red-500 hover:text-white'
+                            : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-600 hover:text-white'}"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>
+                        {selectedUser.is_counselor
+                            ? "Remover Conselheiro"
+                            : "Promover Conselheiro"}
                     </button>
                 </div>
             </div>
