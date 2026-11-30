@@ -1,6 +1,6 @@
 <script>
-    import logo from "../../assets/LogoComunidadeSaoMiguel.png";
-    import Inbox from "./Inbox.svelte";
+    import logo from "../../../assets/LogoComunidadeSaoMiguel.png";
+    import Inbox from "../inbox/Inbox.svelte";
 
     // Props recebidas pelo Header do componente pai (Dashboard)
     let {

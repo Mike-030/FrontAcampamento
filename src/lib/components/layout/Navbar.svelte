@@ -4,9 +4,9 @@
     import { token, user, setLogout } from "$lib/stores/auth.js";
     import { isDarkMode, toggleTheme } from "$lib/stores/theme.js";
 
-    import logo from "../../assets/LogoComunidadeSaoMiguel.png";
-    import Inbox from "./Inbox.svelte";
-    import Modal from "./Modal.svelte";
+    import logo from "../../../assets/LogoComunidadeSaoMiguel.png";
+    import Inbox from "../inbox/Inbox.svelte";
+    import Modal from "../ui/Modal.svelte";
 
     /**
      * Navbar unificada do sistema (presente na landing page e demais telas)

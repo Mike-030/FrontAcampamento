@@ -2,8 +2,8 @@
     // Imagens utilizadas
     import logo from "../assets/LogoComunidadeSaoMiguel.png";
     import bgHero from "../assets/SaoMiguelArcanjo.png";
-    import Navbar from "./components/Navbar.svelte";
-    import Modal from "./components/Modal.svelte";
+    import Navbar from "./components/layout/Navbar.svelte";
+    import Modal from "./components/ui/Modal.svelte";
 
     import { goto } from '$app/navigation';
 

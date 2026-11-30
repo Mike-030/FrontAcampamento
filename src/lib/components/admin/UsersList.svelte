@@ -1,6 +1,6 @@
 <script>
     import { onMount } from "svelte";
-    import Modal from "./Modal.svelte";
+    import Modal from "../ui/Modal.svelte";
     import { user as authUser, updateUser } from "$lib/stores/auth.js";
 
     let { token } = $props();

@@ -2,8 +2,8 @@
     import { onMount } from 'svelte';
     import { goto } from '$app/navigation';
     import { page } from '$app/stores';
-    import Navbar from '$lib/components/Navbar.svelte';
-    import Modal from '$lib/components/Modal.svelte';
+    import Navbar from '$lib/components/layout/Navbar.svelte';
+    import Modal from '$lib/components/ui/Modal.svelte';
 
     const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000/api";
     let token = "";

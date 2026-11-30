@@ -1,7 +1,7 @@
 <script>
     import logo from "../assets/LogoComunidadeSaoMiguel.png";
     import bgHero from "../assets/SaoMiguelArcanjo.png";
-    import Modal from "./components/Modal.svelte";
+    import Modal from "./components/ui/Modal.svelte";
 
     import { setLogin } from "$lib/stores/auth.js";
     import { goto } from "$app/navigation";

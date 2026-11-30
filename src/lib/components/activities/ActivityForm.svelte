@@ -1,6 +1,6 @@
 <script>
     import { onMount } from "svelte";
-    import Modal from "./Modal.svelte";
+    import Modal from "../ui/Modal.svelte";
 
     let { event = null, onCancel, onDelete, token, onSaveSuccess } = $props();
 

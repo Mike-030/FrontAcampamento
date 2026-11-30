@@ -1,5 +1,5 @@
 <script>
-    import logo from "../../assets/LogoComunidadeSaoMiguel.png";
+    import logo from "../../../assets/LogoComunidadeSaoMiguel.png";
 
     /**
      * Modal com modelo exemplo de conversa no WhatsApp

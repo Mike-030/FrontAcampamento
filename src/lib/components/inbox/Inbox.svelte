@@ -1,7 +1,7 @@
 <script>
     import { onMount } from "svelte";
     import { token as auth_token } from "$lib/stores/auth.js";
-    import Modal from "./Modal.svelte";
+    import Modal from "../ui/Modal.svelte";
 
     let {
         activeTab = $bindable(""),

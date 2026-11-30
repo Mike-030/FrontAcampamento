@@ -1,21 +1,21 @@
 <script>
     // Componentes da Interface e Estrutura
-    import Navbar from "./components/Navbar.svelte";
-    import ProfileForm from "./components/ProfileForm.svelte";
-    import Modal from "./components/Modal.svelte";
-    import ActivityDetails from "./components/ActivityDetails.svelte";
-    import ActivityForm from "./components/ActivityForm.svelte";
-    import UsersList from "./components/UsersList.svelte";
-    import ActivitiesList from "./components/ActivitiesList.svelte";
-    import MySubscriptions from "./components/MySubscriptions.svelte";
-    import RafflePanel from "./components/RafflePanel.svelte";
-    import SectorManager from "./components/SectorManager.svelte";
-    import ManageActivities from "./components/ManageActivities.svelte";
-    import InboxTab from "./components/InboxTab.svelte";
-    import QuestionManager from "./components/QuestionManager.svelte";
-    import ReviewPanel from "./components/ReviewPanel.svelte";
-    import QuestionnaireForm from "./components/QuestionnaireForm.svelte";
-    import ProductManager from "./components/ProductManager.svelte";
+    import Navbar from "./components/layout/Navbar.svelte";
+    import ProfileForm from "./components/profile/ProfileForm.svelte";
+    import Modal from "./components/ui/Modal.svelte";
+    import ActivityDetails from "./components/activities/ActivityDetails.svelte";
+    import ActivityForm from "./components/activities/ActivityForm.svelte";
+    import UsersList from "./components/admin/UsersList.svelte";
+    import ActivitiesList from "./components/activities/ActivitiesList.svelte";
+    import MySubscriptions from "./components/subscriptions/MySubscriptions.svelte";
+    import RafflePanel from "./components/admin/RafflePanel.svelte";
+    import SectorManager from "./components/admin/SectorManager.svelte";
+    import ManageActivities from "./components/activities/ManageActivities.svelte";
+    import InboxTab from "./components/inbox/InboxTab.svelte";
+    import QuestionManager from "./components/admin/QuestionManager.svelte";
+    import ReviewPanel from "./components/admin/ReviewPanel.svelte";
+    import QuestionnaireForm from "./components/subscriptions/QuestionnaireForm.svelte";
+    import ProductManager from "./components/admin/ProductManager.svelte";
 
     import { onMount } from "svelte";
     import { token as auth_token, user as auth_user, setLogout, updateUser } from '$lib/stores/auth.js';

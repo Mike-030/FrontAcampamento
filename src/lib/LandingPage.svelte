@@ -7,11 +7,11 @@
     import logo from "../assets/LogoComunidadeSaoMiguel.png";
     import bgHero from "../assets/SaoMiguelArcanjo.png";
     import Login from "./Login.svelte";
-    import Modal from "./components/Modal.svelte";
-    import Navbar from "./components/Navbar.svelte";
-    import PeriodCarouselGroup from "./components/PeriodCarouselGroup.svelte";
-    import ProductsCarousel from "./components/ProductsCarousel.svelte";
-    import WhatsAppModal from "./components/WhatsAppModal.svelte";
+    import Modal from "./components/ui/Modal.svelte";
+    import Navbar from "./components/layout/Navbar.svelte";
+    import PeriodCarouselGroup from "./components/landing/PeriodCarouselGroup.svelte";
+    import ProductsCarousel from "./components/landing/ProductsCarousel.svelte";
+    import WhatsAppModal from "./components/ui/WhatsAppModal.svelte";
 
     const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api";
 

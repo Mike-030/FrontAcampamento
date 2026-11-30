@@ -1,7 +1,7 @@
 <script>
     import { onMount } from "svelte";
     import ActivityForm from "./ActivityForm.svelte";
-    import Modal from "./Modal.svelte";
+    import Modal from "../ui/Modal.svelte";
 
     let {
         events = [],
