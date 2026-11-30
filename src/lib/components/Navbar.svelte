@@ -63,9 +63,9 @@
     let isDashboardPage = $derived(currentPath.startsWith("/dashboard"));
 
     let defaultAvatar = $derived(
-       "https://ui-avatars.com/api/?name=" +
+        "https://ui-avatars.com/api/?name=" +
             encodeURIComponent(userData.name || "User") +
-           "&background=C4982A&color=fff",
+            "&background=C4982A&color=fff",
     );
 
     let avatarSrc = $derived(
@@ -112,7 +112,9 @@
                 activeTab = tab;
             }
         } else if (tab === "profile") {
-            goto(`/dashboard?tab=profile&from=${encodeURIComponent(currentPath)}`);
+            goto(
+                `/dashboard?tab=profile&from=${encodeURIComponent(currentPath)}`,
+            );
         } else {
             goto(tab === "events" ? "/dashboard" : `/dashboard?tab=${tab}`);
         }
@@ -211,16 +213,22 @@
         </button>
     </div>
 
-    <nav class="flex-1 min-h-0 flex flex-col gap-3 w-full p-5 text-left overflow-y-auto sidebar-scroll">
+    <nav
+        class="flex-1 min-h-0 flex flex-col gap-3 w-full p-5 text-left overflow-y-auto sidebar-scroll"
+    >
         <!-- DROPDOWN 1: NAVEGAÇÃO (Página Inicial a Atividades) -->
-        <div class="flex-shrink-0 rounded-2xl border border-border-ui/60 bg-bg-secondary/35">
+        <div
+            class="flex-shrink-0 rounded-2xl border border-border-ui/60 bg-bg-secondary/35"
+        >
             <button
                 type="button"
                 onclick={() => toggleGroup("navegacao")}
                 aria-expanded={openGroups.navegacao}
                 class="w-full flex items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-brand/5 transition-colors cursor-pointer"
             >
-                <span class="text-xs font-black uppercase tracking-[0.18em] text-text-primary">
+                <span
+                    class="text-xs font-black uppercase tracking-[0.18em] text-text-primary"
+                >
                     Navegação
                 </span>
                 <svg
@@ -233,14 +241,18 @@
                     stroke-width="2.5"
                     stroke-linecap="round"
                     stroke-linejoin="round"
-                    class="text-text-secondary transition-transform duration-300 {openGroups.navegacao ? 'rotate-180 text-brand' : ''}"
+                    class="text-text-secondary transition-transform duration-300 {openGroups.navegacao
+                        ? 'rotate-180 text-brand'
+                        : ''}"
                 >
                     <path d="m6 9 6 6 6-6" />
                 </svg>
             </button>
 
             {#if openGroups.navegacao}
-                <div class="px-2.5 pb-2.5 pt-1 flex flex-col gap-1 border-t border-border-ui/40">
+                <div
+                    class="px-2.5 pb-2.5 pt-1 flex flex-col gap-1 border-t border-border-ui/40"
+                >
                     <button
                         type="button"
                         onclick={navigateHome}
@@ -266,11 +278,15 @@
                                 stroke-linecap="round"
                                 stroke-linejoin="round"
                             >
-                                <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                                <path
+                                    d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"
+                                />
                                 <polyline points="9 22 9 12 15 12 15 22" />
                             </svg>
                         </div>
-                        <span class="font-bold text-sm tracking-wide">Página Inicial</span>
+                        <span class="font-bold text-sm tracking-wide"
+                            >Página Inicial</span
+                        >
                     </button>
 
                     <button
@@ -298,7 +314,9 @@
                                 <path d="M2 21h20" />
                             </svg>
                         </div>
-                        <span class="font-bold text-sm tracking-wide">Acampamentos</span>
+                        <span class="font-bold text-sm tracking-wide"
+                            >Acampamentos</span
+                        >
                     </button>
 
                     <button
@@ -320,13 +338,22 @@
                                 stroke-linecap="round"
                                 stroke-linejoin="round"
                             >
-                                <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+                                <rect
+                                    width="18"
+                                    height="18"
+                                    x="3"
+                                    y="4"
+                                    rx="2"
+                                    ry="2"
+                                />
                                 <line x1="16" x2="16" y1="2" y2="6" />
                                 <line x1="8" x2="8" y1="2" y2="6" />
                                 <line x1="3" x2="21" y1="10" y2="10" />
                             </svg>
                         </div>
-                        <span class="font-bold text-sm tracking-wide">Eventos</span>
+                        <span class="font-bold text-sm tracking-wide"
+                            >Eventos</span
+                        >
                     </button>
 
                     <button
@@ -348,12 +375,16 @@
                                 stroke-linecap="round"
                                 stroke-linejoin="round"
                             >
-                                <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+                                <path
+                                    d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"
+                                />
                                 <path d="M3 6h18" />
                                 <path d="M16 10a4 4 0 0 1-8 0" />
                             </svg>
                         </div>
-                        <span class="font-bold text-sm tracking-wide">Produtos</span>
+                        <span class="font-bold text-sm tracking-wide"
+                            >Produtos</span
+                        >
                     </button>
 
                     {#if isLoggedIn}
@@ -367,7 +398,8 @@
                         >
                             <div
                                 class="w-9 h-9 flex items-center justify-center rounded-xl transition-colors shadow-sm
-                                       {isDashboardPage && activeTab === 'events'
+                                       {isDashboardPage &&
+                                activeTab === 'events'
                                     ? 'bg-white/20 text-white'
                                     : 'bg-bg-secondary group-hover:bg-brand/10'}"
                             >
@@ -382,13 +414,39 @@
                                     stroke-linecap="round"
                                     stroke-linejoin="round"
                                 >
-                                    <rect width="7" height="9" x="3" y="3" rx="1" />
-                                    <rect width="7" height="5" x="14" y="3" rx="1" />
-                                    <rect width="7" height="9" x="14" y="12" rx="1" />
-                                    <rect width="7" height="5" x="3" y="16" rx="1" />
+                                    <rect
+                                        width="7"
+                                        height="9"
+                                        x="3"
+                                        y="3"
+                                        rx="1"
+                                    />
+                                    <rect
+                                        width="7"
+                                        height="5"
+                                        x="14"
+                                        y="3"
+                                        rx="1"
+                                    />
+                                    <rect
+                                        width="7"
+                                        height="9"
+                                        x="14"
+                                        y="12"
+                                        rx="1"
+                                    />
+                                    <rect
+                                        width="7"
+                                        height="5"
+                                        x="3"
+                                        y="16"
+                                        rx="1"
+                                    />
                                 </svg>
                             </div>
-                            <span class="font-bold text-sm tracking-wide">Atividades</span>
+                            <span class="font-bold text-sm tracking-wide"
+                                >Atividades</span
+                            >
                         </button>
                     {/if}
                 </div>
@@ -397,14 +455,18 @@
 
         <!-- DROPDOWN 2: MINHA CONTA (Minhas Inscrições a Caixa de Entrada) -->
         {#if isLoggedIn}
-            <div class="flex-shrink-0 rounded-2xl border border-border-ui/60 bg-bg-secondary/35">
+            <div
+                class="flex-shrink-0 rounded-2xl border border-border-ui/60 bg-bg-secondary/35"
+            >
                 <button
                     type="button"
                     onclick={() => toggleGroup("minhaConta")}
                     aria-expanded={openGroups.minhaConta}
                     class="w-full flex items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-brand/5 transition-colors cursor-pointer"
                 >
-                    <span class="text-xs font-black uppercase tracking-[0.18em] text-text-primary">
+                    <span
+                        class="text-xs font-black uppercase tracking-[0.18em] text-text-primary"
+                    >
                         Minha Conta
                     </span>
                     <svg
@@ -417,25 +479,32 @@
                         stroke-width="2.5"
                         stroke-linecap="round"
                         stroke-linejoin="round"
-                        class="text-text-secondary transition-transform duration-300 {openGroups.minhaConta ? 'rotate-180 text-brand' : ''}"
+                        class="text-text-secondary transition-transform duration-300 {openGroups.minhaConta
+                            ? 'rotate-180 text-brand'
+                            : ''}"
                     >
                         <path d="m6 9 6 6 6-6" />
                     </svg>
                 </button>
 
                 {#if openGroups.minhaConta}
-                    <div class="px-2.5 pb-2.5 pt-1 flex flex-col gap-1 border-t border-border-ui/40">
+                    <div
+                        class="px-2.5 pb-2.5 pt-1 flex flex-col gap-1 border-t border-border-ui/40"
+                    >
                         <button
                             type="button"
-                            onclick={() => navigateToDashboardTab("subscriptions")}
+                            onclick={() =>
+                                navigateToDashboardTab("subscriptions")}
                             class="flex items-center gap-3.5 transition-all p-2.5 rounded-xl group cursor-pointer text-left
-                                   {isDashboardPage && activeTab === 'subscriptions'
+                                   {isDashboardPage &&
+                            activeTab === 'subscriptions'
                                 ? 'bg-brand text-white'
                                 : 'text-text-secondary hover:text-brand hover:bg-brand/5'}"
                         >
                             <div
                                 class="w-9 h-9 flex items-center justify-center rounded-xl transition-colors shadow-sm
-                                       {isDashboardPage && activeTab === 'subscriptions'
+                                       {isDashboardPage &&
+                                activeTab === 'subscriptions'
                                     ? 'bg-white/20 text-white'
                                     : 'bg-bg-secondary group-hover:bg-brand/10'}"
                             >
@@ -450,7 +519,14 @@
                                     stroke-linecap="round"
                                     stroke-linejoin="round"
                                 >
-                                    <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+                                    <rect
+                                        width="8"
+                                        height="4"
+                                        x="8"
+                                        y="2"
+                                        rx="1"
+                                        ry="1"
+                                    />
                                     <path
                                         d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"
                                     />
@@ -460,7 +536,9 @@
                                     <path d="M8 16h.01" />
                                 </svg>
                             </div>
-                            <span class="font-bold text-sm tracking-wide">Minhas Inscrições</span>
+                            <span class="font-bold text-sm tracking-wide"
+                                >Minhas Inscrições</span
+                            >
                         </button>
 
                         <button
@@ -488,11 +566,21 @@
                                     stroke-linecap="round"
                                     stroke-linejoin="round"
                                 >
-                                    <rect width="20" height="16" x="2" y="4" rx="2" />
-                                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                                    <rect
+                                        width="20"
+                                        height="16"
+                                        x="2"
+                                        y="4"
+                                        rx="2"
+                                    />
+                                    <path
+                                        d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"
+                                    />
                                 </svg>
                             </div>
-                            <span class="font-bold text-sm tracking-wide">Caixa de Entrada</span>
+                            <span class="font-bold text-sm tracking-wide"
+                                >Caixa de Entrada</span
+                            >
                         </button>
                     </div>
                 {/if}
@@ -501,14 +589,18 @@
 
         <!-- DROPDOWN 3: ADMINISTRAÇÃO (Usuários a Gerenciar Produtos) -->
         {#if isLoggedIn && isAdmin}
-            <div class="flex-shrink-0 rounded-2xl border border-border-ui/60 bg-bg-secondary/35">
+            <div
+                class="flex-shrink-0 rounded-2xl border border-border-ui/60 bg-bg-secondary/35"
+            >
                 <button
                     type="button"
                     onclick={() => toggleGroup("administracao")}
                     aria-expanded={openGroups.administracao}
                     class="w-full flex items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-brand/5 transition-colors cursor-pointer"
                 >
-                    <span class="text-xs font-black uppercase tracking-[0.18em] text-text-primary">
+                    <span
+                        class="text-xs font-black uppercase tracking-[0.18em] text-text-primary"
+                    >
                         Administração
                     </span>
                     <svg
@@ -521,14 +613,18 @@
                         stroke-width="2.5"
                         stroke-linecap="round"
                         stroke-linejoin="round"
-                        class="text-text-secondary transition-transform duration-300 {openGroups.administracao ? 'rotate-180 text-brand' : ''}"
+                        class="text-text-secondary transition-transform duration-300 {openGroups.administracao
+                            ? 'rotate-180 text-brand'
+                            : ''}"
                     >
                         <path d="m6 9 6 6 6-6" />
                     </svg>
                 </button>
 
                 {#if openGroups.administracao}
-                    <div class="px-2.5 pb-2.5 pt-1 flex flex-col gap-1 border-t border-border-ui/40">
+                    <div
+                        class="px-2.5 pb-2.5 pt-1 flex flex-col gap-1 border-t border-border-ui/40"
+                    >
                         <button
                             type="button"
                             onclick={() => navigateToDashboardTab("users")}
@@ -554,24 +650,30 @@
                                     stroke-linecap="round"
                                     stroke-linejoin="round"
                                 >
-                                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+                                    <path
+                                        d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"
+                                    />
                                     <circle cx="12" cy="7" r="4" />
                                 </svg>
                             </div>
-                            <span class="font-bold text-sm tracking-wide">Usuários</span>
+                            <span class="font-bold text-sm tracking-wide"
+                                >Usuários</span
+                            >
                         </button>
 
                         <button
                             type="button"
                             onclick={() => navigateToDashboardTab("event_form")}
                             class="flex items-center gap-3.5 transition-all p-2.5 rounded-xl group cursor-pointer text-left
-                                   {isDashboardPage && activeTab === 'event_form'
+                                   {isDashboardPage &&
+                            activeTab === 'event_form'
                                 ? 'bg-brand text-white'
                                 : 'text-text-secondary hover:text-brand hover:bg-brand/5'}"
                         >
                             <div
                                 class="w-9 h-9 flex items-center justify-center rounded-xl transition-colors shadow-sm
-                                       {isDashboardPage && activeTab === 'event_form'
+                                       {isDashboardPage &&
+                                activeTab === 'event_form'
                                     ? 'bg-white/20 text-white'
                                     : 'bg-bg-secondary group-hover:bg-brand/10'}"
                             >
@@ -590,20 +692,25 @@
                                     <path d="M5 12h14" />
                                 </svg>
                             </div>
-                            <span class="font-bold text-sm tracking-wide">Criar Atividade</span>
+                            <span class="font-bold text-sm tracking-wide"
+                                >Criar Atividade</span
+                            >
                         </button>
 
                         <button
                             type="button"
-                            onclick={() => navigateToDashboardTab("manage_activities")}
+                            onclick={() =>
+                                navigateToDashboardTab("manage_activities")}
                             class="flex items-center gap-3.5 transition-all p-2.5 rounded-xl group cursor-pointer text-left
-                                   {isDashboardPage && activeTab === 'manage_activities'
+                                   {isDashboardPage &&
+                            activeTab === 'manage_activities'
                                 ? 'bg-brand text-white'
                                 : 'text-text-secondary hover:text-brand hover:bg-brand/5'}"
                         >
                             <div
                                 class="w-9 h-9 flex items-center justify-center rounded-xl transition-colors shadow-sm
-                                       {isDashboardPage && activeTab === 'manage_activities'
+                                       {isDashboardPage &&
+                                activeTab === 'manage_activities'
                                     ? 'bg-white/20 text-white'
                                     : 'bg-bg-secondary group-hover:bg-brand/10'}"
                             >
@@ -627,20 +734,25 @@
                                     <polyline points="10 9 9 9 8 9" />
                                 </svg>
                             </div>
-                            <span class="font-bold text-sm tracking-wide">Gerenciar Atividades</span>
+                            <span class="font-bold text-sm tracking-wide"
+                                >Gerenciar Atividades</span
+                            >
                         </button>
 
                         <button
                             type="button"
-                            onclick={() => navigateToDashboardTab("questions_admin")}
+                            onclick={() =>
+                                navigateToDashboardTab("questions_admin")}
                             class="flex items-center gap-3.5 transition-all p-2.5 rounded-xl group cursor-pointer text-left
-                                   {isDashboardPage && activeTab === 'questions_admin'
+                                   {isDashboardPage &&
+                            activeTab === 'questions_admin'
                                 ? 'bg-brand text-white'
                                 : 'text-text-secondary hover:text-brand hover:bg-brand/5'}"
                         >
                             <div
                                 class="w-9 h-9 flex items-center justify-center rounded-xl transition-colors shadow-sm
-                                       {isDashboardPage && activeTab === 'questions_admin'
+                                       {isDashboardPage &&
+                                activeTab === 'questions_admin'
                                     ? 'bg-white/20 text-white'
                                     : 'bg-bg-secondary group-hover:bg-brand/10'}"
                             >
@@ -656,11 +768,15 @@
                                     stroke-linejoin="round"
                                 >
                                     <circle cx="12" cy="12" r="10" />
-                                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                                    <path
+                                        d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"
+                                    />
                                     <line x1="12" x2="12.01" y1="17" y2="17" />
                                 </svg>
                             </div>
-                            <span class="font-bold text-sm tracking-wide">Perguntas</span>
+                            <span class="font-bold text-sm tracking-wide"
+                                >Perguntas</span
+                            >
                         </button>
 
                         <button
@@ -673,7 +789,8 @@
                         >
                             <div
                                 class="w-9 h-9 flex items-center justify-center rounded-xl transition-colors shadow-sm
-                                       {isDashboardPage && activeTab === 'sectors'
+                                       {isDashboardPage &&
+                                activeTab === 'sectors'
                                     ? 'bg-white/20 text-white'
                                     : 'bg-bg-secondary group-hover:bg-brand/10'}"
                             >
@@ -688,12 +805,20 @@
                                     stroke-linecap="round"
                                     stroke-linejoin="round"
                                 >
-                                    <rect width="18" height="18" x="3" y="3" rx="2" />
+                                    <rect
+                                        width="18"
+                                        height="18"
+                                        x="3"
+                                        y="3"
+                                        rx="2"
+                                    />
                                     <path d="M3 9h18" />
                                     <path d="M9 21V9" />
                                 </svg>
                             </div>
-                            <span class="font-bold text-sm tracking-wide">Setores</span>
+                            <span class="font-bold text-sm tracking-wide"
+                                >Setores</span
+                            >
                         </button>
 
                         <button
@@ -706,7 +831,8 @@
                         >
                             <div
                                 class="w-9 h-9 flex items-center justify-center rounded-xl transition-colors shadow-sm
-                                       {isDashboardPage && activeTab === 'raffle'
+                                       {isDashboardPage &&
+                                activeTab === 'raffle'
                                     ? 'bg-white/20 text-white'
                                     : 'bg-bg-secondary group-hover:bg-brand/10'}"
                             >
@@ -721,7 +847,9 @@
                                     stroke-linecap="round"
                                     stroke-linejoin="round"
                                 >
-                                    <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5C7 4 9 7 9 7" />
+                                    <path
+                                        d="M6 9H4.5a2.5 2.5 0 0 1 0-5C7 4 9 7 9 7"
+                                    />
                                     <path
                                         d="M18 9h1.5a2.5 2.5 0 0 0 0-5C17 4 15 7 15 7"
                                     />
@@ -729,7 +857,9 @@
                                     <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
                                 </svg>
                             </div>
-                            <span class="font-bold text-sm tracking-wide">Sorteio</span>
+                            <span class="font-bold text-sm tracking-wide"
+                                >Sorteio</span
+                            >
                         </button>
 
                         <button
@@ -742,7 +872,8 @@
                         >
                             <div
                                 class="w-9 h-9 flex items-center justify-center rounded-xl transition-colors shadow-sm
-                                       {isDashboardPage && activeTab === 'products'
+                                       {isDashboardPage &&
+                                activeTab === 'products'
                                     ? 'bg-white/20 text-white'
                                     : 'bg-bg-secondary group-hover:bg-brand/10'}"
                             >
@@ -764,7 +895,9 @@
                                     <path d="M16 10a4 4 0 0 1-8 0" />
                                 </svg>
                             </div>
-                            <span class="font-bold text-sm tracking-wide">Gerenciar Produtos</span>
+                            <span class="font-bold text-sm tracking-wide"
+                                >Gerenciar Produtos</span
+                            >
                         </button>
                     </div>
                 {/if}
@@ -772,14 +905,18 @@
         {/if}
 
         <!-- DROPDOWN 4: SOBRE NÓS (Onde Estamos a Instagram) -->
-        <div class="flex-shrink-0 rounded-2xl border border-border-ui/60 bg-bg-secondary/35">
+        <div
+            class="flex-shrink-0 rounded-2xl border border-border-ui/60 bg-bg-secondary/35"
+        >
             <button
                 type="button"
                 onclick={() => toggleGroup("sobreNos")}
                 aria-expanded={openGroups.sobreNos}
                 class="w-full flex items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-brand/5 transition-colors cursor-pointer"
             >
-                <span class="text-xs font-black uppercase tracking-[0.18em] text-text-primary">
+                <span
+                    class="text-xs font-black uppercase tracking-[0.18em] text-text-primary"
+                >
                     Sobre Nós
                 </span>
                 <svg
@@ -792,14 +929,18 @@
                     stroke-width="2.5"
                     stroke-linecap="round"
                     stroke-linejoin="round"
-                    class="text-text-secondary transition-transform duration-300 {openGroups.sobreNos ? 'rotate-180 text-brand' : ''}"
+                    class="text-text-secondary transition-transform duration-300 {openGroups.sobreNos
+                        ? 'rotate-180 text-brand'
+                        : ''}"
                 >
                     <path d="m6 9 6 6 6-6" />
                 </svg>
             </button>
 
             {#if openGroups.sobreNos}
-                <div class="px-2.5 pb-2.5 pt-1 flex flex-col gap-1 border-t border-border-ui/40">
+                <div
+                    class="px-2.5 pb-2.5 pt-1 flex flex-col gap-1 border-t border-border-ui/40"
+                >
                     <a
                         href="https://www.google.com/maps/search/?api=1&query=Av.+Mato+Grosso,+415+-+Primavera+II,+Primavera+do+Leste+-+MT,+78850-000"
                         target="_blank"
@@ -820,11 +961,15 @@
                                 stroke-linecap="round"
                                 stroke-linejoin="round"
                             >
-                                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                                <path
+                                    d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"
+                                />
                                 <circle cx="12" cy="10" r="3" />
                             </svg>
                         </div>
-                        <span class="font-bold text-sm tracking-wide">Onde Estamos</span>
+                        <span class="font-bold text-sm tracking-wide"
+                            >Onde Estamos</span
+                        >
                     </a>
 
                     <a
@@ -847,13 +992,24 @@
                                 stroke-linecap="round"
                                 stroke-linejoin="round"
                             >
-                                <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-                                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                                <rect
+                                    width="20"
+                                    height="20"
+                                    x="2"
+                                    y="2"
+                                    rx="5"
+                                    ry="5"
+                                />
+                                <path
+                                    d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"
+                                />
                                 <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
                             </svg>
                         </div>
                         <div class="flex flex-col">
-                            <span class="font-bold text-sm tracking-wide leading-none">
+                            <span
+                                class="font-bold text-sm tracking-wide leading-none"
+                            >
                                 Instagram
                             </span>
                             <span
@@ -868,14 +1024,18 @@
         </div>
 
         <!-- DROPDOWN 5: EXIBIÇÃO (Toggle de Tema Claro / Escuro) -->
-        <div class="flex-shrink-0 rounded-2xl border border-border-ui/60 bg-bg-secondary/35">
+        <div
+            class="flex-shrink-0 rounded-2xl border border-border-ui/60 bg-bg-secondary/35"
+        >
             <button
                 type="button"
                 onclick={() => toggleGroup("exibicao")}
                 aria-expanded={openGroups.exibicao}
                 class="w-full flex items-center justify-between gap-3 px-4 py-3.5 text-left hover:bg-brand/5 transition-colors cursor-pointer"
             >
-                <span class="text-xs font-black uppercase tracking-[0.18em] text-text-primary">
+                <span
+                    class="text-xs font-black uppercase tracking-[0.18em] text-text-primary"
+                >
                     Exibição
                 </span>
                 <svg
@@ -888,14 +1048,18 @@
                     stroke-width="2.5"
                     stroke-linecap="round"
                     stroke-linejoin="round"
-                    class="text-text-secondary transition-transform duration-300 {openGroups.exibicao ? 'rotate-180 text-brand' : ''}"
+                    class="text-text-secondary transition-transform duration-300 {openGroups.exibicao
+                        ? 'rotate-180 text-brand'
+                        : ''}"
                 >
                     <path d="m6 9 6 6 6-6" />
                 </svg>
             </button>
 
             {#if openGroups.exibicao}
-                <div class="px-2.5 pb-2.5 pt-1 flex flex-col gap-1 border-t border-border-ui/40">
+                <div
+                    class="px-2.5 pb-2.5 pt-1 flex flex-col gap-1 border-t border-border-ui/40"
+                >
                     <button
                         type="button"
                         role="switch"
@@ -919,7 +1083,9 @@
                                         stroke-linecap="round"
                                         stroke-linejoin="round"
                                     >
-                                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                                        <path
+                                            d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"
+                                        />
                                     </svg>
                                 {:else}
                                     <svg
@@ -945,7 +1111,9 @@
                                     </svg>
                                 {/if}
                             </div>
-                            <span class="font-bold text-sm tracking-wide truncate">
+                            <span
+                                class="font-bold text-sm tracking-wide truncate"
+                            >
                                 {$isDarkMode ? "Tema Escuro" : "Tema Claro"}
                             </span>
                         </div>
@@ -968,7 +1136,9 @@
         </div>
     </nav>
 
-    <div class="flex-shrink-0 p-6 border-t border-border-ui/30 bg-bg-secondary/20 space-y-4">
+    <div
+        class="flex-shrink-0 p-6 border-t border-border-ui/30 bg-bg-secondary/20 space-y-4"
+    >
         {#if isLoggedIn}
             <button
                 type="button"
@@ -1064,53 +1234,6 @@
             </a>
         </div>
 
-        <!-- Centro: Links de Navegação (Desktop) -->
-        <nav class="hidden md:flex items-center gap-1.5">
-            <button
-                type="button"
-                onclick={navigateHome}
-                class="px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer
-                       {isLandingPage
-                    ? 'text-brand bg-brand/10'
-                    : 'text-text-secondary hover:text-brand hover:bg-bg-secondary'}"
-            >
-                Início
-            </button>
-            <button
-                type="button"
-                onclick={() => navigateToSection("acampamentos")}
-                class="px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider text-text-secondary hover:text-brand hover:bg-bg-secondary transition-all cursor-pointer"
-            >
-                Acampamentos
-            </button>
-            <button
-                type="button"
-                onclick={() => navigateToSection("eventos")}
-                class="px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider text-text-secondary hover:text-brand hover:bg-bg-secondary transition-all cursor-pointer"
-            >
-                Eventos
-            </button>
-            <button
-                type="button"
-                onclick={() => navigateToSection("produtos")}
-                class="px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider text-text-secondary hover:text-brand hover:bg-bg-secondary transition-all cursor-pointer"
-            >
-                Produtos
-            </button>
-            {#if isLoggedIn}
-                <button
-                    type="button"
-                    onclick={() => navigateToDashboardTab("events")}
-                    class="px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all cursor-pointer
-                           {isDashboardPage
-                        ? 'text-brand bg-brand/10'
-                        : 'text-text-secondary hover:text-brand hover:bg-bg-secondary'}"
-                >
-                    Atividades
-                </button>
-            {/if}
-        </nav>
-
         <!-- Direita: Notificações de Caixa de Entrada + Perfil do Usuário (ou Entrar) -->
         <div class="flex items-center gap-3 relative">
             {#if isLoggedIn}
@@ -1191,7 +1314,9 @@
                                         <button
                                             type="button"
                                             onclick={() =>
-                                                navigateToDashboardTab("events")}
+                                                navigateToDashboardTab(
+                                                    "events",
+                                                )}
                                             class="w-full flex items-center gap-3 px-4 py-3 text-sm font-bold hover:bg-brand hover:text-white rounded-xl transition-all text-left text-text-secondary cursor-pointer"
                                         >
                                             <svg
@@ -1270,7 +1395,7 @@
                                             type="button"
                                             onclick={() =>
                                                 navigateToDashboardTab(
-                                                   "profile",
+                                                    "profile",
                                                 )}
                                             class="w-full flex items-center gap-3 px-4 py-3 text-sm font-bold hover:bg-brand hover:text-white rounded-xl transition-all text-left text-text-secondary cursor-pointer"
                                         >
@@ -1386,4 +1511,3 @@
         background-color: var(--color-brand);
     }
 </style>
-

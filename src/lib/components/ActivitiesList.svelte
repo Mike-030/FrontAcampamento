@@ -7,6 +7,7 @@
         openEventDetails,
         currentPage = 1,
         totalPages = 1,
+        showDisabledEvents = $bindable(false),
     } = $props();
 
     let eventSearchQuery = $state("");
@@ -73,6 +74,10 @@
             )
                 return false;
 
+            if (isAdmin && showDisabledEvents) {
+                return true;
+            }
+
             const isPassed = isRegistrationPassed(e);
 
             if (isAdmin) {
@@ -125,18 +130,34 @@
         </div>
 
         {#if isAdmin}
-            <label class="flex items-center gap-3 cursor-pointer group">
+            <label class="flex items-center gap-3 cursor-pointer group {showDisabledEvents ? 'opacity-50' : ''}">
                 <div class="relative">
-                    <input 
-                        type="checkbox" 
+                    <input
+                        type="checkbox"
                         bind:checked={showPastEvents}
+                        disabled={showDisabledEvents}
                         class="sr-only"
                     >
-                    <div class="w-10 h-6 bg-bg-secondary border-2 border-border-ui rounded-full transition-colors group-hover:border-brand peer-checked:bg-brand"></div>
-                    <div class="absolute top-1 left-1 bg-text-secondary w-4 h-4 rounded-full transition-transform duration-300 {showPastEvents ? 'translate-x-4 bg-white' : ''}"></div>
+                    <div class="w-10 h-6 border-2 rounded-full transition-colors {showPastEvents && !showDisabledEvents ? 'bg-brand border-brand' : 'bg-bg-secondary border-border-ui group-hover:border-brand'}"></div>
+                    <div class="absolute top-1 left-1 w-4 h-4 rounded-full transition-transform duration-300 {showPastEvents && !showDisabledEvents ? 'translate-x-4 bg-white' : 'bg-text-secondary'}"></div>
                 </div>
                 <span class="text-sm font-bold text-text-secondary group-hover:text-text-primary transition-colors">
                     Exibir atividades passadas
+                </span>
+            </label>
+
+            <label class="flex items-center gap-3 cursor-pointer group">
+                <div class="relative">
+                    <input
+                        type="checkbox"
+                        bind:checked={showDisabledEvents}
+                        class="sr-only"
+                    >
+                    <div class="w-10 h-6 border-2 rounded-full transition-colors {showDisabledEvents ? 'bg-red-500 border-red-500' : 'bg-bg-secondary border-border-ui group-hover:border-red-500'}"></div>
+                    <div class="absolute top-1 left-1 w-4 h-4 rounded-full transition-transform duration-300 {showDisabledEvents ? 'translate-x-4 bg-white' : 'bg-text-secondary'}"></div>
+                </div>
+                <span class="text-sm font-bold text-text-secondary group-hover:text-text-primary transition-colors">
+                    Exibir atividades desabilitadas
                 </span>
             </label>
         {/if}
@@ -147,10 +168,12 @@
         class="text-center py-24 bg-bg-secondary/30 rounded-[3rem] border-2 border-dashed border-border-ui uppercase tracking-widest"
     >
         <p class="text-text-secondary text-xs font-bold mb-6">
-            Nenhuma atividade encontrada
+            {showDisabledEvents
+                ? "Nenhuma atividade desabilitada encontrada"
+                : "Nenhuma atividade encontrada"}
         </p>
         <button
-            onclick={fetchEvents}
+            onclick={() => fetchEvents(1, eventSearchQuery, showDisabledEvents)}
             class="px-5 py-2 bg-text-primary text-bg-primary rounded-full text-[10px] font-bold hover:bg-brand hover:text-white transition-all"
             >Sincronizar</button
         >
@@ -171,12 +194,19 @@
             <div
                 class="bg-bg-secondary border border-border-ui p-8 rounded-[2.5rem] hover:shadow-2xl hover:-translate-y-1 transition-all group overflow-hidden relative"
             >
-                <div class="flex justify-between items-start mb-4">
+                <div class="flex justify-between items-start gap-2 mb-4">
                     <h3
                         class="text-2xl font-black group-hover:text-brand transition-colors line-clamp-1"
                     >
                         {event.name || "Atividade"}
                     </h3>
+                    {#if event.deleted_at}
+                        <span
+                            class="px-3 py-1 rounded-full bg-red-500/15 border border-red-500/30 text-red-500 text-[10px] font-black uppercase tracking-wider flex-shrink-0"
+                        >
+                            Desabilitada
+                        </span>
+                    {/if}
                 </div>
                 {#if event.category}
                     <p class="text-xs text-text-secondary font-bold mb-3">
@@ -342,7 +372,7 @@
     <div class="flex justify-between items-center mt-8">
         <button
             disabled={currentPage === 1}
-            onclick={() => fetchEvents(currentPage - 1)}
+            onclick={() => fetchEvents(currentPage - 1, eventSearchQuery, showDisabledEvents)}
             class="px-6 py-2 bg-bg-secondary border border-border-ui text-text-primary rounded-xl font-bold disabled:opacity-50 hover:bg-border-ui transition-all cursor-pointer disabled:cursor-not-allowed"
         >
             Página Anterior
@@ -350,7 +380,7 @@
         <span class="text-sm font-bold text-text-secondary">Página {currentPage} de {totalPages}</span>
         <button
             disabled={currentPage === totalPages}
-            onclick={() => fetchEvents(currentPage + 1)}
+            onclick={() => fetchEvents(currentPage + 1, eventSearchQuery, showDisabledEvents)}
             class="px-6 py-2 bg-brand text-white rounded-xl font-bold disabled:opacity-50 hover:brightness-110 transition-all cursor-pointer disabled:cursor-not-allowed"
         >
             Próxima Página

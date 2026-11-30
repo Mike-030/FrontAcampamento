@@ -27,6 +27,7 @@
     let events = $state([]); // Lista de eventos disponíveis
     let eventsCurrentPage = $state(1);
     let eventsTotalPages = $state(1);
+    let showDisabledEvents = $state(false); // Filtro admin para atividades desabilitadas (soft delete)
 
     /** @type {any[]} */
     let subscriptions = $state([]); // Lista de inscrições do usuário
@@ -130,7 +131,12 @@
     // Efeito para carregar dados baseados na aba ativa
     $effect(() => {
         if (activeTab === "events") {
-            fetchEvents();
+            fetchEvents(1, "", isAdmin && showDisabledEvents);
+        } else if (activeTab === "manage_activities" && isAdmin) {
+            if (showDisabledEvents) {
+                showDisabledEvents = false;
+            }
+            fetchEvents(1, "", false);
         } else if (activeTab === "subscriptions") {
             fetchSubscriptions();
         } else {
@@ -140,12 +146,15 @@
     });
 
     // Função para buscar lista de atividades da API
-    async function fetchEvents(page = 1, searchQuery = "") {
+    async function fetchEvents(page = 1, searchQuery = "", onlyTrashed = false) {
         try {
             loading = true;
             let endpoint = isAdmin
                 ? `${API_URL}/v1/activities?page=${page}`
                 : `${API_URL}/v1/activities?available=true&page=${page}`;
+            if (isAdmin && onlyTrashed) {
+                endpoint += `&only_trashed=true`;
+            }
             if (searchQuery.trim()) {
                 endpoint += `&search=${encodeURIComponent(searchQuery.trim())}`;
             }
@@ -564,6 +573,7 @@
                 {events}
                 {isAdmin}
                 {fetchEvents}
+                bind:showDisabledEvents
                 currentPage={eventsCurrentPage}
                 totalPages={eventsTotalPages}
                 openEventForm={openEventForm}
