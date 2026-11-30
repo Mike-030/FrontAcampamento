@@ -687,6 +687,8 @@
                                 {selectedUser.address.street || ""}{selectedUser
                                     .address.number
                                     ? `, ${selectedUser.address.number}`
+                                    : ""}{selectedUser.address.complement
+                                    ? ` - ${selectedUser.address.complement}`
                                     : ""}
                                 {selectedUser.address.neighborhood
                                     ? ` - ${selectedUser.address.neighborhood}`

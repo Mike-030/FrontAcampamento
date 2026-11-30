@@ -139,11 +139,61 @@
             fetchEvents(1, "", false);
         } else if (activeTab === "subscriptions") {
             fetchSubscriptions();
+        } else if (activeTab === "profile") {
+            fetchUserProfile();
         } else {
             // Tabs that manage their own loading state
             loading = false;
         }
     });
+
+    async function fetchUserProfile() {
+        if (!userData?.id || !token) {
+            loading = false;
+            return;
+        }
+        try {
+            loading = true;
+            const response = await fetch(`${API_URL}/v1/users/${userData.id}`, {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    Accept: "application/json",
+                },
+            });
+            if (response.ok) {
+                const payload = await response.json();
+                if (payload.data) {
+                    userData = {
+                        ...userData,
+                        ...payload.data,
+                        address: payload.data.address || {
+                            cep: "",
+                            street: "",
+                            number: "",
+                            complement: "",
+                            neighborhood: "",
+                            city: "",
+                        },
+                    };
+                    updateUser(userData);
+                }
+            } else {
+                const errData = await response.json().catch(() => ({}));
+                showModal(
+                    "error",
+                    errData.message || "Erro ao carregar os dados do perfil.",
+                );
+            }
+        } catch (err) {
+            console.error("Erro ao carregar perfil: ", err);
+            showModal(
+                "error",
+                "Não foi possível conectar com o servidor para carregar seu perfil.",
+            );
+        } finally {
+            loading = false;
+        }
+    }
 
     // Função para buscar lista de atividades da API
     async function fetchEvents(page = 1, searchQuery = "", onlyTrashed = false) {
@@ -528,6 +578,46 @@
             const rawCpf = userData.cpf || userData.document;
             if (rawCpf) {
                 payload.cpf = String(rawCpf).replace(/\D/g, "");
+            }
+
+            if (userData.address) {
+                const cleanCep = String(userData.address.cep || "").replace(/\D/g, "");
+                const street = String(userData.address.street || "").trim();
+                const number = String(userData.address.number || "").trim();
+                const complement = String(userData.address.complement || "").trim();
+                const neighborhood = String(userData.address.neighborhood || "").trim();
+                const city = String(userData.address.city || "").trim();
+
+                const hasAnyAddressField = Boolean(
+                    cleanCep || street || number || complement || neighborhood || city,
+                );
+
+                if (hasAnyAddressField) {
+                    if (cleanCep.length !== 8) {
+                        showModal("error", "Por favor, informe um CEP válido com 8 dígitos.");
+                        return;
+                    }
+                    if (!street || !neighborhood || !city) {
+                        showModal("error", "Preencha CEP, rua, bairro e cidade para salvar o endereço.");
+                        return;
+                    }
+                    const resolvedComplement =
+                        number === ""
+                            ? complement === ""
+                                ? "SN"
+                                : /^SN(?:\s*,|\s*$)/i.test(complement)
+                                  ? complement
+                                  : `SN, ${complement}`
+                            : complement || null;
+                    payload.address = {
+                        cep: cleanCep,
+                        street,
+                        number: number || null,
+                        complement: resolvedComplement,
+                        neighborhood,
+                        city,
+                    };
+                }
             }
 
             const response = await fetch(`${API_URL}/v1/users/${userData.id}`, {

@@ -12,13 +12,32 @@
 
     // Campos bloqueados por padrão até confirmação no modal de edição
     let isEditing = $state(false);
+    let loadingCep = $state(false);
+
+    // Garante que userData.address exista como objeto editável
+    $effect(() => {
+        if (!userData.address) {
+            userData.address = {
+                cep: "",
+                street: "",
+                number: "",
+                complement: "",
+                neighborhood: "",
+                city: "",
+            };
+        }
+    });
 
     function handleEditOrSave() {
         if (!isEditing) {
-            showModal("confirm", "Deseja editar suas informações? ", () => {
-                closeModal();
-                isEditing = true;
-            });
+            showModal(
+                "confirm",
+                "Deseja liberar os campos para editar suas informações de perfil?",
+                () => {
+                    closeModal();
+                    isEditing = true;
+                },
+            );
         } else {
             updateProfile(() => {
                 isEditing = false;
@@ -42,6 +61,46 @@
             return cpf.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");
         }
         return cpf;
+    }
+
+    /** @param {string} raw */
+    function formatCep(raw) {
+        let v = String(raw || "").replace(/\D/g, "");
+        if (v.length > 8) v = v.slice(0, 8);
+        if (v.length > 5) v = `${v.slice(0, 5)}-${v.slice(5)}`;
+        return v;
+    }
+
+    /** @param {string} rawValue */
+    async function handleCepInput(rawValue) {
+        if (!isEditing) return;
+        const cleanCep = String(rawValue || "").replace(/\D/g, "").slice(0, 8);
+        userData.address = {
+            ...(userData.address || {}),
+            cep: cleanCep,
+        };
+
+        if (cleanCep.length === 8) {
+            try {
+                loadingCep = true;
+                const res = await fetch(`https://viacep.com.br/ws/${cleanCep}/json/`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (!data.erro) {
+                        userData.address = {
+                            ...userData.address,
+                            street: data.logradouro || userData.address.street || "",
+                            neighborhood: data.bairro || userData.address.neighborhood || "",
+                            city: data.localidade || userData.address.city || "",
+                        };
+                    }
+                }
+            } catch {
+                // Permite preenchimento manual caso o ViaCEP esteja indisponível
+            } finally {
+                loadingCep = false;
+            }
+        }
     }
 </script>
 
@@ -69,9 +128,7 @@
             Voltar
         </button>
 
-        <h2
-            class="text-3xl sm:text-4xl font-black text-text-primary tracking-tight"
-        >
+        <h2 class="text-3xl sm:text-4xl font-black text-text-primary tracking-tight">
             Configurações de Perfil
         </h2>
     </div>
@@ -98,7 +155,7 @@
             </div>
         </div>
 
-        <!-- Campos de informações -->
+        <!-- Campos de informações pessoais -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div class="space-y-2">
                 <label
@@ -182,11 +239,156 @@
             </div>
         </div>
 
+        <!-- Seção de Endereço -->
+        {#if userData.address}
+            <div class="pt-8 mt-8 border-t border-border-ui/70 space-y-6">
+                <h4 class="text-xs font-black text-brand uppercase tracking-[0.2em] ml-1">
+                    Endereço
+                </h4>
+
+                <div class="grid grid-cols-1 md:grid-cols-6 gap-6">
+                    <div class="space-y-2 md:col-span-2">
+                        <label
+                            for="profile-cep"
+                            class="text-xs font-bold text-text-secondary uppercase tracking-widest ml-1"
+                        >
+                            CEP
+                        </label>
+                        <div class="relative">
+                            <input
+                                id="profile-cep"
+                                type="text"
+                                value={formatCep(userData.address.cep)}
+                                oninput={(e) => {
+                                    if (!isEditing) return;
+                                    const input = /** @type {HTMLInputElement} */ (
+                                        e.currentTarget
+                                    );
+                                    const formatted = formatCep(input.value);
+                                    input.value = formatted;
+                                    handleCepInput(formatted);
+                                }}
+                                readonly={!isEditing}
+                                maxlength="9"
+                                placeholder="00000-000"
+                                class="w-full bg-bg-primary border border-border-ui rounded-2xl px-5 py-4 text-text-primary font-medium focus:outline-none focus:border-brand transition-all shadow-sm {!isEditing
+                                    ? 'opacity-60 cursor-not-allowed'
+                                    : ''}"
+                            />
+                            {#if loadingCep}
+                                <div class="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 border-2 border-brand border-t-transparent rounded-full animate-spin"></div>
+                            {/if}
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 md:col-span-3">
+                        <label
+                            for="profile-street"
+                            class="text-xs font-bold text-text-secondary uppercase tracking-widest ml-1"
+                        >
+                            Rua / Logradouro
+                        </label>
+                        <input
+                            id="profile-street"
+                            type="text"
+                            bind:value={userData.address.street}
+                            readonly={!isEditing}
+                            maxlength="255"
+                            placeholder="Ex: Av. Mato Grosso"
+                            class="w-full bg-bg-primary border border-border-ui rounded-2xl px-5 py-4 text-text-primary font-medium focus:outline-none focus:border-brand transition-all shadow-sm {!isEditing
+                                ? 'opacity-60 cursor-not-allowed'
+                                : ''}"
+                        />
+                    </div>
+
+                    <div class="space-y-2 md:col-span-1">
+                        <label
+                            for="profile-number"
+                            class="text-xs font-bold text-text-secondary uppercase tracking-widest ml-1"
+                        >
+                            Número
+                        </label>
+                        <input
+                            id="profile-number"
+                            type="text"
+                            bind:value={userData.address.number}
+                            readonly={!isEditing}
+                            maxlength="50"
+                            placeholder="S/N"
+                            class="w-full bg-bg-primary border border-border-ui rounded-2xl px-5 py-4 text-text-primary font-medium focus:outline-none focus:border-brand transition-all shadow-sm {!isEditing
+                                ? 'opacity-60 cursor-not-allowed'
+                                : ''}"
+                        />
+                    </div>
+
+                    <div class="space-y-2 md:col-span-6">
+                        <label
+                            for="profile-complement"
+                            class="text-xs font-bold text-text-secondary uppercase tracking-widest ml-1"
+                        >
+                            Complemento
+                        </label>
+                        <input
+                            id="profile-complement"
+                            type="text"
+                            bind:value={userData.address.complement}
+                            readonly={!isEditing}
+                            maxlength="255"
+                            placeholder="Ex: Apto 204, Bloco B (opcional)"
+                            class="w-full bg-bg-primary border border-border-ui rounded-2xl px-5 py-4 text-text-primary font-medium focus:outline-none focus:border-brand transition-all shadow-sm {!isEditing
+                                ? 'opacity-60 cursor-not-allowed'
+                                : ''}"
+                        />
+                    </div>
+
+                    <div class="space-y-2 md:col-span-3">
+                        <label
+                            for="profile-neighborhood"
+                            class="text-xs font-bold text-text-secondary uppercase tracking-widest ml-1"
+                        >
+                            Bairro
+                        </label>
+                        <input
+                            id="profile-neighborhood"
+                            type="text"
+                            bind:value={userData.address.neighborhood}
+                            readonly={!isEditing}
+                            maxlength="255"
+                            placeholder="Ex: Primavera II"
+                            class="w-full bg-bg-primary border border-border-ui rounded-2xl px-5 py-4 text-text-primary font-medium focus:outline-none focus:border-brand transition-all shadow-sm {!isEditing
+                                ? 'opacity-60 cursor-not-allowed'
+                                : ''}"
+                        />
+                    </div>
+
+                    <div class="space-y-2 md:col-span-3">
+                        <label
+                            for="profile-city"
+                            class="text-xs font-bold text-text-secondary uppercase tracking-widest ml-1"
+                        >
+                            Cidade
+                        </label>
+                        <input
+                            id="profile-city"
+                            type="text"
+                            bind:value={userData.address.city}
+                            readonly={!isEditing}
+                            maxlength="255"
+                            placeholder="Ex: Primavera do Leste"
+                            class="w-full bg-bg-primary border border-border-ui rounded-2xl px-5 py-4 text-text-primary font-medium focus:outline-none focus:border-brand transition-all shadow-sm {!isEditing
+                                ? 'opacity-60 cursor-not-allowed'
+                                : ''}"
+                        />
+                    </div>
+                </div>
+            </div>
+        {/if}
+
         <!-- Rodapé do Card: Tema no canto inferior esquerdo + Ação de Editar/Salvar à direita -->
         <div
             class="pt-8 mt-10 border-t border-border-ui flex flex-col sm:flex-row sm:items-end justify-between gap-6"
         >
-            <!-- Canto inferior esquerdo: Título"Tema" + Botão Claro/Escuro -->
+            <!-- Canto inferior esquerdo: Título "Tema" + Botão Claro/Escuro -->
             <div class="flex flex-col items-start gap-2">
                 <span
                     class="text-[10px] font-bold text-text-secondary uppercase tracking-widest ml-1"

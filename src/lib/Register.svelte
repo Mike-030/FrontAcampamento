@@ -5,7 +5,7 @@
     import Navbar from "./components/layout/Navbar.svelte";
     import Modal from "./components/ui/Modal.svelte";
 
-    import { goto } from '$app/navigation';
+    import { goto } from "$app/navigation";
 
     // Estado dos dados do formulário de registro
     let formData = $state({
@@ -18,6 +18,14 @@
         sex: "",
         birthday: "",
         marital_status_id: "",
+        address: {
+            cep: "",
+            street: "",
+            number: "",
+            complement: "",
+            neighborhood: "",
+            city: "",
+        },
     });
 
     // Controle de estado da requisição e erros
@@ -49,6 +57,8 @@
     // Campos com máscara (visualização para o usuário)
     let maskedCpf = $state("");
     let maskedPhone = $state("");
+    let maskedCep = $state("");
+    let loadingCep = $state(false);
 
     // Estados do Seletor de Data de Nascimento (Date Picker customizado)
     let selectedDay = $state(1);
@@ -56,7 +66,18 @@
     let selectedYear = $state(2000);
 
     const months = [
-       "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro",
+        "Janeiro",
+        "Fevereiro",
+        "Março",
+        "Abril",
+        "Maio",
+        "Junho",
+        "Julho",
+        "Agosto",
+        "Setembro",
+        "Outubro",
+        "Novembro",
+        "Dezembro",
     ];
     const currentYear = new Date().getFullYear();
     const years = Array.from({ length: 110 }, (_, i) => currentYear - i);
@@ -99,7 +120,44 @@
         return v;
     }
 
+    /** @param {string} val */
+    function applyCepMask(val) {
+        let v = val.replace(/\D/g, "");
+        if (v.length > 8) v = v.slice(0, 8);
+        if (v.length > 5) v = `${v.slice(0, 5)}-${v.slice(5)}`;
+        return v;
+    }
 
+    /** @param {string} rawValue */
+    async function handleCepInput(rawValue) {
+        maskedCep = applyCepMask(rawValue);
+        const cleanCep = maskedCep.replace(/\D/g, "");
+        formData.address.cep = cleanCep;
+
+        if (cleanCep.length === 8) {
+            try {
+                loadingCep = true;
+                const res = await fetch(
+                    `https://viacep.com.br/ws/${cleanCep}/json/`,
+                );
+                if (res.ok) {
+                    const data = await res.json();
+                    if (!data.erro) {
+                        if (data.logradouro)
+                            formData.address.street = data.logradouro;
+                        if (data.bairro)
+                            formData.address.neighborhood = data.bairro;
+                        if (data.localidade)
+                            formData.address.city = data.localidade;
+                    }
+                }
+            } catch {
+                // Permite preenchimento manual caso o serviço ViaCEP esteja indisponível
+            } finally {
+                loadingCep = false;
+            }
+        }
+    }
 
     // Função responsável por validar e submeter o formulário de cadastro
     /** @param {SubmitEvent} e */
@@ -131,12 +189,42 @@
             return;
         }
 
+        const rawCep = maskedCep.replace(/\D/g, "");
+        if (rawCep.length !== 8) {
+            error = "Por favor, informe um CEP válido com 8 dígitos.";
+            showModal("error", error);
+            loading = false;
+            return;
+        }
+
+        if (
+            !formData.address.street.trim() ||
+            !formData.address.neighborhood.trim() ||
+            !formData.address.city.trim()
+        ) {
+            error = "Por favor, preencha todos os campos obrigatórios do endereço.";
+            showModal("error", error);
+            loading = false;
+            return;
+        }
+
         if (formData.password !== formData.password_confirmation) {
             error = "As senhas não coincidem.";
             showModal("error", error);
             loading = false;
             return;
         }
+
+        const trimmedNumber = formData.address.number.trim();
+        const trimmedComplement = formData.address.complement.trim();
+        const resolvedComplement =
+            trimmedNumber === ""
+                ? trimmedComplement === ""
+                    ? "SN"
+                    : /^SN(?:\s*,|\s*$)/i.test(trimmedComplement)
+                      ? trimmedComplement
+                      : `SN, ${trimmedComplement}`
+                : trimmedComplement || null;
 
         const payload = {
             ...formData,
@@ -145,13 +233,21 @@
             birthday: `${selectedYear}-${String(selectedMonth).padStart(2, "0")}-${String(selectedDay).padStart(2, "0")}`,
             is_counselor: 0,
             photo: "default.png",
+            address: {
+                cep: rawCep,
+                street: formData.address.street.trim(),
+                number: trimmedNumber || null,
+                complement: resolvedComplement,
+                neighborhood: formData.address.neighborhood.trim(),
+                city: formData.address.city.trim(),
+            },
         };
 
         try {
             const response = await fetch(`${API_URL}/v1/register`, {
                 method: "POST",
                 headers: {
-                   "Content-Type" : "application/json",
+                    "Content-Type": "application/json",
                     Accept: "application/json",
                 },
                 body: JSON.stringify(payload),
@@ -161,7 +257,7 @@
 
             if (response.ok) {
                 success = true;
-                setTimeout(() => goto('/?login=true'), 3000);
+                setTimeout(() => goto("/?login=true"), 3000);
             } else {
                 error = data.message || "Erro ao realizar cadastro.";
                 if (data.errors) error = Object.values(data.errors)[0][0];
@@ -449,7 +545,6 @@
                                     placeholder="Seu nome aqui"
                                 />
                             </div>
-
                             <div class="space-y-1.5 md:col-span-2">
                                 <label
                                     for="reg-email"
@@ -552,8 +647,6 @@
                                 </select>
                             </div>
 
-
-
                             <!-- Campo customizado: Data de Nascimento (Seletor rolável) -->
                             <div class="space-y-3 md:col-span-2">
                                 <p
@@ -643,7 +736,8 @@
                                     >
                                         Data: <span class="text-brand"
                                             >{String(selectedDay).padStart(
-                                                2, "0",
+                                                2,
+                                                "0",
                                             )} de {months[selectedMonth - 1]} de
                                             {selectedYear}</span
                                         >
@@ -651,6 +745,147 @@
                                     <div
                                         class="flex-1 h-px bg-border-ui/30"
                                     ></div>
+                                </div>
+                            </div>
+
+                            <!-- Seção: Endereço -->
+                            <div class="md:col-span-2 pt-2">
+                                <div class="flex items-center gap-3 mb-4">
+                                    <span
+                                        class="text-xs font-black text-brand uppercase tracking-[0.2em]"
+                                    >
+                                        Endereço
+                                    </span>
+                                    <div
+                                        class="flex-1 h-px bg-border-ui/50"
+                                    ></div>
+                                </div>
+
+                                <div
+                                    class="grid grid-cols-1 md:grid-cols-6 gap-5"
+                                >
+                                    <div class="space-y-1.5 md:col-span-2">
+                                        <label
+                                            for="reg-cep"
+                                            class="text-text-secondary text-[10px] font-bold uppercase tracking-widest ml-1"
+                                            >CEP <span class="text-brand"
+                                                >*</span
+                                            ></label
+                                        >
+                                        <div class="relative">
+                                            <input
+                                                id="reg-cep"
+                                                value={maskedCep}
+                                                oninput={(e) =>
+                                                    handleCepInput(
+                                                        e.currentTarget.value,
+                                                    )}
+                                                type="text"
+                                                maxlength="9"
+                                                required
+                                                placeholder="00000-000"
+                                                class="w-full bg-bg-primary/50 border border-border-ui rounded-2xl p-4 text-text-primary focus:border-brand outline-none transition-all placeholder:text-text-secondary/60"
+                                            />
+                                            {#if loadingCep}
+                                                <div
+                                                    class="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 border-2 border-brand border-t-transparent rounded-full animate-spin"
+                                                ></div>
+                                            {/if}
+                                        </div>
+                                    </div>
+
+                                    <div class="space-y-1.5 md:col-span-3">
+                                        <label
+                                            for="reg-street"
+                                            class="text-text-secondary text-[10px] font-bold uppercase tracking-widest ml-1"
+                                            >Rua / Logradouro <span
+                                                class="text-brand">*</span
+                                            ></label
+                                        >
+                                        <input
+                                            id="reg-street"
+                                            bind:value={formData.address.street}
+                                            type="text"
+                                            maxlength="255"
+                                            required
+                                            placeholder="Ex: Av. Mato Grosso"
+                                            class="w-full bg-bg-primary/50 border border-border-ui rounded-2xl p-4 text-text-primary focus:border-brand outline-none transition-all placeholder:text-text-secondary/60"
+                                        />
+                                    </div>
+
+                                    <div class="space-y-1.5 md:col-span-1">
+                                        <label
+                                            for="reg-number"
+                                            class="text-text-secondary text-[10px] font-bold uppercase tracking-widest ml-1"
+                                            >Número</label
+                                        >
+                                        <input
+                                            id="reg-number"
+                                            bind:value={formData.address.number}
+                                            type="text"
+                                            maxlength="50"
+                                            placeholder="S/N"
+                                            class="w-full bg-bg-primary/50 border border-border-ui rounded-2xl p-4 text-text-primary focus:border-brand outline-none transition-all placeholder:text-text-secondary/60"
+                                        />
+                                    </div>
+
+                                    <div class="space-y-1.5 md:col-span-6">
+                                        <label
+                                            for="reg-complement"
+                                            class="text-text-secondary text-[10px] font-bold uppercase tracking-widest ml-1"
+                                            >Complemento</label
+                                        >
+                                        <input
+                                            id="reg-complement"
+                                            bind:value={
+                                                formData.address.complement
+                                            }
+                                            type="text"
+                                            maxlength="255"
+                                            placeholder="Ex: Apto 204, Bloco B (opcional)"
+                                            class="w-full bg-bg-primary/50 border border-border-ui rounded-2xl p-4 text-text-primary focus:border-brand outline-none transition-all placeholder:text-text-secondary/60"
+                                        />
+                                    </div>
+
+                                    <div class="space-y-1.5 md:col-span-3">
+                                        <label
+                                            for="reg-neighborhood"
+                                            class="text-text-secondary text-[10px] font-bold uppercase tracking-widest ml-1"
+                                            >Bairro <span class="text-brand"
+                                                >*</span
+                                            ></label
+                                        >
+                                        <input
+                                            id="reg-neighborhood"
+                                            bind:value={
+                                                formData.address.neighborhood
+                                            }
+                                            type="text"
+                                            maxlength="255"
+                                            required
+                                            placeholder="Ex: Primavera II"
+                                            class="w-full bg-bg-primary/50 border border-border-ui rounded-2xl p-4 text-text-primary focus:border-brand outline-none transition-all placeholder:text-text-secondary/60"
+                                        />
+                                    </div>
+
+                                    <div class="space-y-1.5 md:col-span-3">
+                                        <label
+                                            for="reg-city"
+                                            class="text-text-secondary text-[10px] font-bold uppercase tracking-widest ml-1"
+                                            >Cidade <span class="text-brand"
+                                                >*</span
+                                            ></label
+                                        >
+                                        <input
+                                            id="reg-city"
+                                            bind:value={formData.address.city}
+                                            type="text"
+                                            maxlength="255"
+                                            required
+                                            placeholder="Ex: Primavera do Leste"
+                                            class="w-full bg-bg-primary/50 border border-border-ui rounded-2xl p-4 text-text-primary focus:border-brand outline-none transition-all placeholder:text-text-secondary/60"
+                                        />
+                                    </div>
                                 </div>
                             </div>
 
@@ -717,7 +952,7 @@
 
                     <footer class="mt-10 text-center">
                         <button
-                            onclick={() => goto('/?login=true')}
+                            onclick={() => goto("/?login=true")}
                             class="text-text-secondary text-sm hover:text-text-primary transition-all"
                         >
                             Já tem uma conta? <span
