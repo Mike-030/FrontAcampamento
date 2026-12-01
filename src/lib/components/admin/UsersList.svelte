@@ -1210,6 +1210,7 @@
                 </h3>
                 <button
                     onclick={closeDocumentModal}
+                    aria-label="Fechar modal de documento"
                     class="p-2 text-text-secondary hover:text-red-500 hover:bg-red-500/10 rounded-xl transition-colors"
                 >
                     <svg

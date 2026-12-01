@@ -780,14 +780,19 @@
                         showModal("error", "Preencha CEP, rua, bairro e cidade para salvar o endereço.");
                         return;
                     }
-                    const resolvedComplement =
-                        number === ""
-                            ? complement === ""
-                                ? "SN"
-                                : /^SN(?:\s*,|\s*$)/i.test(complement)
-                                  ? complement
-                                  : `SN, ${complement}`
-                            : complement || null;
+                    let resolvedComplement = null;
+                    if (number === "") {
+                        if (complement === "") {
+                            resolvedComplement = "SN";
+                        } else if (/^SN(?:\s*,|\s*$)/i.test(complement)) {
+                            resolvedComplement = complement;
+                        } else {
+                            resolvedComplement = `SN, ${complement}`;
+                        }
+                    } else {
+                        resolvedComplement =
+                            complement.replace(/^SN(?:\s*,\s*|\s*$)/i, "").trim() || null;
+                    }
                     payload.address = {
                         cep: cleanCep,
                         street,

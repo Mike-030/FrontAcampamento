@@ -187,13 +187,17 @@
             <form onsubmit={handleSubmit} class="space-y-8 bg-bg-secondary p-8 md:p-12 rounded-[3rem] shadow-xl border border-border-ui">
                 {#each questions as q}
                     <div class="space-y-3">
-                        <label class="block text-lg font-black text-text-primary">
+                        <label
+                            for="question-{q.id}"
+                            class="block text-lg font-black text-text-primary"
+                        >
                             {q.text}
                             <span class="text-brand">*</span>
                         </label>
 
-                        <textarea 
-                            required 
+                        <textarea
+                            id="question-{q.id}"
+                            required
                             bind:value={formData[q.id]}
                             rows="4"
                             class="w-full bg-bg-primary border-2 border-border-ui rounded-xl px-4 py-3 text-text-primary focus:border-brand focus:outline-none transition-colors"
