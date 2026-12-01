@@ -1,8 +1,7 @@
 <script>
     import { onMount } from "svelte";
     import Modal from "../ui/Modal.svelte";
-    import { user as authUser, updateUser } from "$lib/stores/auth.js"s
-
+    import { user as authUser, updateUser } from "$lib/stores/auth.js";
 
     let { token, isAdmin = false } = $props();
     let canManageRoles = $derived(isAdmin || $authUser?.is_admin === true);
@@ -188,7 +187,11 @@
         const roleLabel = isAdminRole ? "Administrador" : "Conselheiro";
         const currentlyHasRole = Boolean(targetUser[roleField]);
 
-        if (isAdminRole && currentlyHasRole && $authUser?.id === targetUser.id) {
+        if (
+            isAdminRole &&
+            currentlyHasRole &&
+            $authUser?.id === targetUser.id
+        ) {
             showModal(
                 "error",
                 "Você não pode remover o seu próprio cargo de administrador.",
@@ -284,7 +287,8 @@
 
     function saveSubscription() {
         showModal(
-           "confirm", "Tem certeza que deseja salvar as alterações nesta inscrição? ",
+            "confirm",
+            "Tem certeza que deseja salvar as alterações nesta inscrição? ",
             async () => {
                 closeModal();
                 await executeSaveSubscription();
@@ -299,7 +303,8 @@
                 {
                     method: "PUT",
                     headers: {
-                        Authorization: `Bearer ${token}`, "Content-Type" : "application/json",
+                        Authorization: `Bearer ${token}`,
+                        "Content-Type": "application/json",
                         Accept: "application/json",
                     },
                     body: JSON.stringify(editingSubscription),
@@ -316,7 +321,7 @@
                     ? Object.values(errorData.errors)[0][0]
                     : errorData.message;
                 showModal(
-                   "error",
+                    "error",
                     errorMessage || "Erro ao atualizar inscrição.",
                 );
             }
