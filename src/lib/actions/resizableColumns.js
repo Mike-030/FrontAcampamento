@@ -1,6 +1,10 @@
 /**
  * Svelte action que torna as colunas (<th>) de qualquer <table> expansíveis/redimensionáveis
- * via arraste horizontal (mouse/touch), teclado (setas esquerda/direita) e duplo clique para autoajuste.
+ * respeitando estritamente a largura máxima da própria tabela (100% do contêiner).
+ *
+ * - Arraste horizontal na divisória entre colunas (mouse/touch) redistribui a largura sem ultrapassar o tamanho máximo da tabela.
+ * - Duplo clique na divisória autoajusta a coluna ao conteúdo dentro do espaço disponível.
+ * - Setas esquerda/direita no teclado permitem ajuste fino com foco na divisória.
  *
  * @param {HTMLTableElement} table
  * @param {{ minWidth?: number, maxAutoFitWidth?: number }} [options]
@@ -23,53 +27,110 @@ export function resizableColumns(table, options = {}) {
         );
     }
 
+    /**
+     * Aplica um array de larguras em pixels como porcentagens exatas (soma = 100%)
+     * garantindo que a tabela nunca ultrapasse seu tamanho máximo.
+     *
+     * @param {HTMLTableCellElement[]} headers
+     * @param {number[]} pixelWidths
+     * @param {number} totalWidth
+     */
+    function applyWidths(headers, pixelWidths, totalWidth) {
+        if (!headers.length || totalWidth <= 0) return;
+
+        headers.forEach((th, index) => {
+            const pct = (pixelWidths[index] / totalWidth) * 100;
+            th.style.width = `${pct.toFixed(4)}%`;
+        });
+    }
+
     function lockColumnWidths() {
         const headers = getHeaderCells();
         if (!headers.length) return;
 
         if (!isLocked) {
             const measured = headers.map((th) =>
-                Math.max(minWidth, Math.round(th.getBoundingClientRect().width)),
+                th.getBoundingClientRect().width,
             );
             const total = measured.reduce((sum, w) => sum + w, 0);
 
-            headers.forEach((th, index) => {
-                th.style.width = `${measured[index]}px`;
-                th.style.minWidth = `${minWidth}px`;
-            });
-
-            table.style.tableLayout = "fixed";
-            table.style.minWidth = "0";
-            table.style.width = `${total}px`;
-            table.classList.add("resizable-table-active");
-            isLocked = true;
+            if (total > 0) {
+                applyWidths(headers, measured, total);
+                table.style.tableLayout = "fixed";
+                table.style.width = "100%";
+                table.style.maxWidth = "100%";
+                table.classList.add("resizable-table-active");
+                isLocked = true;
+            }
         }
     }
 
-    function syncTableTotalWidth() {
-        const headers = getHeaderCells();
-        if (!headers.length || !isLocked) return;
+    /**
+     * Calcula novas larguras para todas as colunas ao alterar a coluna `colIndex` por `delta`,
+     * mantendo a soma total estritamente igual a `startTotalWidth` (limite máximo da tabela).
+     *
+     * @param {number[]} startWidths
+     * @param {number} colIndex
+     * @param {number} delta
+     * @returns {number[]}
+     */
+    function computeBoundedWidths(startWidths, colIndex, delta) {
+        const count = startWidths.length;
+        const nextWidths = [...startWidths];
+        if (colIndex < 0 || colIndex >= count - 1 || delta === 0) {
+            return nextWidths;
+        }
 
-        const sum = headers.reduce((acc, th) => {
-            const parsed = parseFloat(th.style.width);
-            const w = Number.isFinite(parsed)
-                ? parsed
-                : th.getBoundingClientRect().width;
-            return acc + Math.max(minWidth, Math.round(w));
-        }, 0);
+        const total = startWidths.reduce((acc, w) => acc + w, 0);
+        const effectiveMin = Math.min(minWidth, Math.floor(total / count));
 
-        table.style.width = `${sum}px`;
+        if (delta > 0) {
+            // Expande colIndex retirando espaço das colunas à direita sem ultrapassar o total da tabela
+            let maxAvailable = 0;
+            for (let j = colIndex + 1; j < count; j++) {
+                maxAvailable += Math.max(0, startWidths[j] - effectiveMin);
+            }
+
+            const applied = Math.min(delta, maxAvailable);
+            if (applied <= 0) return nextWidths;
+
+            nextWidths[colIndex] = startWidths[colIndex] + applied;
+
+            let remainingToTake = applied;
+            for (let j = colIndex + 1; j < count && remainingToTake > 0; j++) {
+                const canTake = Math.max(0, startWidths[j] - effectiveMin);
+                const take = Math.min(canTake, remainingToTake);
+                nextWidths[j] = startWidths[j] - take;
+                remainingToTake -= take;
+            }
+        } else {
+            // Reduz colIndex (até o mínimo) transferindo o espaço liberado para a coluna adjacente à direita
+            const maxShrink = Math.max(0, startWidths[colIndex] - effectiveMin);
+            const shrink = Math.min(-delta, maxShrink);
+            if (shrink <= 0) return nextWidths;
+
+            nextWidths[colIndex] = startWidths[colIndex] - shrink;
+            nextWidths[colIndex + 1] = startWidths[colIndex + 1] + shrink;
+        }
+
+        return nextWidths;
     }
 
     /**
-     * Calcula a largura ideal do conteúdo de uma coluna para autoajuste (duplo clique).
+     * Calcula a largura ideal do conteúdo de uma coluna para autoajuste (duplo clique),
+     * limitada ao espaço disponível dentro da largura máxima da tabela.
+     *
      * @param {HTMLTableCellElement} th
      * @param {number} colIndex
      */
     function autoFitColumn(th, colIndex) {
         lockColumnWidths();
+        const headers = getHeaderCells();
+        if (colIndex >= headers.length - 1) return;
 
-        // Cria medidor temporário invisível respeitando o estilo real da célula
+        const startWidths = headers.map((h) => h.getBoundingClientRect().width);
+        const total = startWidths.reduce((acc, w) => acc + w, 0);
+
         let needed = minWidth;
         const measureEl = (el) => {
             const clone = el.cloneNode(true);
@@ -110,9 +171,10 @@ export function resizableColumns(table, options = {}) {
             }
         }
 
-        const clamped = Math.min(maxAutoFitWidth, Math.max(minWidth, needed));
-        th.style.width = `${clamped}px`;
-        syncTableTotalWidth();
+        const desired = Math.min(maxAutoFitWidth, Math.max(minWidth, needed));
+        const delta = desired - startWidths[colIndex];
+        const nextWidths = computeBoundedWidths(startWidths, colIndex, delta);
+        applyWidths(headers, nextWidths, total);
     }
 
     function clearHandles() {
@@ -128,25 +190,25 @@ export function resizableColumns(table, options = {}) {
         const headers = getHeaderCells();
         if (!headers.length) return;
 
-        // Se a tabela já estava travada e o número de colunas mudou (ex: {#if}),
-        // libera para que a nova coluna entre com largura natural antes do próximo arraste.
-        if (
-            isLocked &&
-            headers.some((th) => !th.style.width)
-        ) {
+        // Se o número de colunas mudou dinamicamente (ex: {#if}), restaura o layout natural
+        if (isLocked && headers.some((th) => !th.style.width)) {
             isLocked = false;
             table.style.tableLayout = "";
             table.style.width = "";
-            table.style.minWidth = "";
+            table.style.maxWidth = "";
             table.classList.remove("resizable-table-active");
             headers.forEach((th) => {
                 th.style.width = "";
-                th.style.minWidth = "";
             });
         }
 
         headers.forEach((th, colIndex) => {
             th.classList.add("resizable-th");
+
+            // A última coluna já encosta no limite máximo da tabela; ela é redimensionada pela divisória à sua esquerda
+            if (colIndex === headers.length - 1) {
+                return;
+            }
 
             const handle = document.createElement("span");
             handle.className = "col-resize-handle";
@@ -158,7 +220,7 @@ export function resizableColumns(table, options = {}) {
             );
             handle.setAttribute(
                 "title",
-                "Arraste para expandir ou recolher · Duplo clique para autoajustar",
+                "Arraste para redimensionar dentro do limite da tabela · Duplo clique para autoajustar",
             );
             handle.tabIndex = 0;
 
@@ -170,13 +232,12 @@ export function resizableColumns(table, options = {}) {
 
                 lockColumnWidths();
 
+                const currentHeaders = getHeaderCells();
                 const startX = event.clientX;
-                const startColWidth = Math.round(
-                    th.getBoundingClientRect().width,
+                const startWidths = currentHeaders.map((h) =>
+                    h.getBoundingClientRect().width,
                 );
-                const startTableWidth = Math.round(
-                    table.getBoundingClientRect().width,
-                );
+                const startTotal = startWidths.reduce((acc, w) => acc + w, 0);
 
                 handle.classList.add("is-resizing");
                 document.body.classList.add("col-resizing");
@@ -192,14 +253,12 @@ export function resizableColumns(table, options = {}) {
                 /** @param {PointerEvent} moveEvent */
                 const onPointerMove = (moveEvent) => {
                     const delta = moveEvent.clientX - startX;
-                    const nextColWidth = Math.max(
-                        minWidth,
-                        Math.round(startColWidth + delta),
+                    const nextWidths = computeBoundedWidths(
+                        startWidths,
+                        colIndex,
+                        delta,
                     );
-                    const appliedDelta = nextColWidth - startColWidth;
-
-                    th.style.width = `${nextColWidth}px`;
-                    table.style.width = `${startTableWidth + appliedDelta}px`;
+                    applyWidths(currentHeaders, nextWidths, startTotal);
                 };
 
                 const onPointerUp = () => {
@@ -229,14 +288,20 @@ export function resizableColumns(table, options = {}) {
                 }
                 event.preventDefault();
                 lockColumnWidths();
-                const current = Math.round(th.getBoundingClientRect().width);
-                const step = event.shiftKey ? 40 : 16;
-                const next = Math.max(
-                    minWidth,
-                    current + (event.key === "ArrowRight" ? step : -step),
+
+                const currentHeaders = getHeaderCells();
+                const startWidths = currentHeaders.map((h) =>
+                    h.getBoundingClientRect().width,
                 );
-                th.style.width = `${next}px`;
-                syncTableTotalWidth();
+                const total = startWidths.reduce((acc, w) => acc + w, 0);
+                const step = event.shiftKey ? 40 : 16;
+                const delta = event.key === "ArrowRight" ? step : -step;
+                const nextWidths = computeBoundedWidths(
+                    startWidths,
+                    colIndex,
+                    delta,
+                );
+                applyWidths(currentHeaders, nextWidths, total);
             };
 
             /** @param {MouseEvent} event */
