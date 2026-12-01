@@ -17,7 +17,7 @@
     import QuestionnaireForm from "./components/subscriptions/QuestionnaireForm.svelte";
     import ProductManager from "./components/admin/ProductManager.svelte";
 
-    import { onMount } from "svelte";
+    import { onMount, untrack } from "svelte";
     import { browser } from "$app/environment";
     import { token as auth_token, user as auth_user, setLogout, updateUser } from '$lib/stores/auth.js';
     import { API_URL, apiFetch, formatCurrency } from '$lib/services/api.js';
@@ -176,38 +176,41 @@
 
     // Efeito para carregar dados baseados na aba ativa
     $effect(() => {
-        if (activeTab === "events") {
-            fetchEvents(1, "", isAdmin && showDisabledEvents);
-        } else if (activeTab === "manage_activities" && isStaff) {
-            if (showDisabledEvents) {
-                showDisabledEvents = false;
+        if (!urlSyncReady) return;
+
+        const tab = activeTab;
+        const disabledFilter = tab === "events" ? (isAdmin && showDisabledEvents) : false;
+        const staff = isStaff;
+
+        untrack(() => {
+            if (tab === "events") {
+                fetchEvents(1, "", disabledFilter);
+            } else if (tab === "manage_activities" && staff) {
+                if (showDisabledEvents) {
+                    showDisabledEvents = false;
+                }
+                fetchEvents(1, "", false);
+            } else if (tab === "counselor_review" && staff) {
+                fetchEvents(1, "", false);
+            } else if (tab === "subscriptions") {
+                fetchSubscriptions();
+            } else if (tab === "profile") {
+                fetchUserProfile();
+            } else {
+                // Tabs that manage their own loading state
+                loading = false;
             }
-            fetchEvents(1, "", false);
-        } else if (activeTab === "counselor_review" && isStaff) {
-            fetchEvents(1, "", false);
-        } else if (activeTab === "subscriptions") {
-            fetchSubscriptions();
-        } else if (activeTab === "profile") {
-            fetchUserProfile();
-        } else {
-            // Tabs that manage their own loading state
-            loading = false;
-        }
+        });
     });
 
     async function fetchUserProfile() {
-        if (!userData?.id || !token) {
+        if (!token) {
             loading = false;
             return;
         }
         try {
             loading = true;
-            const response = await fetch(`${API_URL}/v1/users/${userData.id}`, {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                    Accept: "application/json",
-                },
-            });
+            const response = await apiFetch("/v1/user");
             if (response.ok) {
                 const payload = await response.json();
                 if (payload.data) {

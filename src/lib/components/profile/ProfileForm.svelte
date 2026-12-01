@@ -51,7 +51,7 @@
 
     // Garante que userData.address exista como objeto editável
     $effect(() => {
-        if (!userData.address) {
+        if (userData && !userData.address) {
             userData.address = {
                 cep: "",
                 street: "",
