@@ -6,7 +6,7 @@
  * @param {{ minWidth?: number, maxAutoFitWidth?: number }} [options]
  */
 export function resizableColumns(table, options = {}) {
-    let minWidth = options.minWidth ?? 80;
+    let minWidth = options.minWidth ?? 96;
     let maxAutoFitWidth = options.maxAutoFitWidth ?? 640;
 
     /** @type {Array<() => void>} */
@@ -39,7 +39,7 @@ export function resizableColumns(table, options = {}) {
             });
 
             table.style.tableLayout = "fixed";
-            table.style.minWidth = "100%";
+            table.style.minWidth = "0";
             table.style.width = `${total}px`;
             table.classList.add("resizable-table-active");
             isLocked = true;
@@ -58,10 +58,7 @@ export function resizableColumns(table, options = {}) {
             return acc + Math.max(minWidth, Math.round(w));
         }, 0);
 
-        const parentWidth = table.parentElement
-            ? table.parentElement.clientWidth
-            : 0;
-        table.style.width = `${Math.max(parentWidth, sum)}px`;
+        table.style.width = `${sum}px`;
     }
 
     /**
@@ -180,9 +177,6 @@ export function resizableColumns(table, options = {}) {
                 const startTableWidth = Math.round(
                     table.getBoundingClientRect().width,
                 );
-                const containerWidth = table.parentElement
-                    ? table.parentElement.clientWidth
-                    : 0;
 
                 handle.classList.add("is-resizing");
                 document.body.classList.add("col-resizing");
@@ -205,7 +199,7 @@ export function resizableColumns(table, options = {}) {
                     const appliedDelta = nextColWidth - startColWidth;
 
                     th.style.width = `${nextColWidth}px`;
-                    table.style.width = `${Math.max(containerWidth, startTableWidth + appliedDelta)}px`;
+                    table.style.width = `${startTableWidth + appliedDelta}px`;
                 };
 
                 const onPointerUp = () => {
@@ -289,7 +283,7 @@ export function resizableColumns(table, options = {}) {
 
     return {
         update(newOptions = {}) {
-            minWidth = newOptions.minWidth ?? 80;
+            minWidth = newOptions.minWidth ?? 96;
             maxAutoFitWidth = newOptions.maxAutoFitWidth ?? 640;
         },
         destroy() {

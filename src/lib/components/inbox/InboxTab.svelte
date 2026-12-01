@@ -332,13 +332,13 @@
                                         : 'text-brand'} hover:underline group"
                                     onclick={() => openMessage(msg)}
                                 >
-                                    <div class="flex items-center gap-2">
+                                    <div class="flex items-center gap-2 min-w-0">
                                         {#if !msg.is_read}
                                             <div
                                                 class="w-2 h-2 rounded-full bg-brand flex-shrink-0"
                                             ></div>
                                         {/if}
-                                        {msg.title}
+                                        <span class="truncate">{msg.title}</span>
                                     </div>
                                 </td>
                                 <td class="p-4 text-center">

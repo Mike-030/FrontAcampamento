@@ -75,13 +75,29 @@ body {
 table.resizable-table th.resizable-th {
   position: relative;
   user-select: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 table.resizable-table-active th,
 table.resizable-table-active td {
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+table.resizable-table-active td > p {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+table.resizable-table-active td button,
+table.resizable-table-active td span {
+  white-space: nowrap;
 }
 
 .col-resize-handle {
