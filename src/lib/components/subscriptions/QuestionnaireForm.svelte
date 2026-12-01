@@ -224,7 +224,7 @@
                 {#each questions as q}
                     {@const isEditable = !preRegistration.is_form_returned || (preRegistration.returned_fields && preRegistration.returned_fields.includes(q.id))}
                     <div class="space-y-3 {isEditable ? '' : 'opacity-60 pointer-events-none grayscale'}">
-                        <label class="block text-lg font-black text-text-primary flex justify-between items-center">
+                        <div class="text-lg font-black text-text-primary flex justify-between items-center">
                             <span>
                                 {q.text}
                                 <span class="text-brand">*</span>
@@ -234,7 +234,7 @@
                                     Bloqueado
                                 </span>
                             {/if}
-                        </label>
+                        </div>
 
                         {#if q.type === 'Fechada (Única Escolha)' && q.options}
                             <div class="space-y-3 mt-4">
@@ -260,7 +260,7 @@
                                             type="checkbox"
                                             value={opt.text}
                                             checked={formData[q.id].includes(opt.text)}
-                                            onchange={(e) => handleCheckbox(q.id, opt.text, e.target.checked)}
+                                            onchange={(e) => handleCheckbox(q.id, opt.text, e.currentTarget.checked)}
                                             disabled={!isEditable}
                                             class="w-5 h-5 text-brand rounded focus:ring-brand accent-brand"
                                         />

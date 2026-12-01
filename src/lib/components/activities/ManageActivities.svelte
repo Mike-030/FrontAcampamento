@@ -2,7 +2,7 @@
     import { onMount } from "svelte";
     import ActivityForm from "./ActivityForm.svelte";
     import Modal from "../ui/Modal.svelte";
-    import { API_URL } from "$lib/services/api.js";
+    import { API_URL, resolveMediaUrl } from "$lib/services/api.js";
 
     let {
         events = [],
@@ -670,6 +670,7 @@
                     </div>
                     <button
                         onclick={closeFormModal}
+                        aria-label="Fechar formulário"
                         class="p-2 text-text-secondary hover:text-red-500 hover:bg-red-500/10 rounded-xl transition-colors"
                     >
                         <svg
@@ -699,12 +700,13 @@
                             <div class="mb-6 p-6 bg-red-500/10 border border-red-500/20 rounded-2xl">
                                 <h4 class="text-xl font-black text-red-500 mb-4">Devolver Formulário</h4>
                                 <div class="mb-4">
-                                    <label class="block text-sm font-bold text-text-primary mb-2">Instruções para o usuário</label>
+                                    <label for="return-instructions-input" class="block text-sm font-bold text-text-primary mb-2">Instruções para o usuário</label>
                                     <textarea
+                                        id="return-instructions-input"
                                         bind:value={returnInstructions}
                                         rows="3"
                                         placeholder="Ex: Por favor, melhore a resposta da pergunta X..."
-                                        class="w-full bg-bg-secondary border-2 border-border-ui text-text-primary p-4 rounded-xl focus:border-red-500 focus:ring-4 focus:ring-red-500/20 transition-all outline-none"
+                                        class="w-full bg-bg-secondary border-2 border-border-ui text-text-primary p-4 rounded-xl focus:border-red-500 transition-all outline-none"
                                     ></textarea>
                                 </div>
                                 <p class="text-sm font-bold text-text-secondary mb-4">Selecione abaixo quais campos o usuário poderá editar:</p>
@@ -721,7 +723,7 @@
                                                 type="checkbox" 
                                                 class="w-6 h-6 text-red-500 rounded focus:ring-red-500 accent-red-500 cursor-pointer"
                                                 checked={returnedFields.includes(answer.question_id)}
-                                                onchange={(e) => handleFieldToggle(answer.question_id, e.target.checked)}
+                                                onchange={(e) => handleFieldToggle(answer.question_id, e.currentTarget.checked)}
                                             />
                                         </div>
                                     {/if}
@@ -806,6 +808,7 @@
                     </h3>
                     <button
                         onclick={closeDocumentModal}
+                        aria-label="Fechar documento"
                         class="p-2 text-text-secondary hover:text-red-500 hover:bg-red-500/10 rounded-xl transition-colors"
                     >
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
@@ -814,7 +817,7 @@
                 <div class="p-6 overflow-y-auto flex-1 bg-bg-primary flex justify-center items-center">
                     {#if viewingDocumentUser.photo}
                         <img 
-                            src={viewingDocumentUser.photo.startsWith('http') || viewingDocumentUser.photo.startsWith('data: ') ? viewingDocumentUser.photo : `${API_URL}/storage/${viewingDocumentUser.photo}`} 
+                            src={resolveMediaUrl(viewingDocumentUser.photo)} 
                             alt="Documento" 
                             class="max-w-full max-h-[60vh] rounded-xl object-contain border border-border-ui shadow-md" 
                         />

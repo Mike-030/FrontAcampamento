@@ -168,9 +168,9 @@
 
     <div class="bg-bg-secondary border border-border-ui rounded-[2rem] p-6 shadow-xl">
         <div class="max-w-md mb-8 relative">
-            <label class="block text-sm font-bold text-text-secondary mb-2 uppercase tracking-wider">
+            <span class="block text-sm font-bold text-text-secondary mb-2 uppercase tracking-wider">
                 Selecione a Atividade
-            </label>
+            </span>
             
             <div class="relative z-[10]">
                 <button
@@ -198,7 +198,6 @@
                                     bind:value={eventSearchTerm}
                                     placeholder="Buscar atividade..."
                                     class="w-full pl-10 pr-4 py-2 bg-bg-primary border border-border-ui rounded-lg text-sm text-text-primary focus:outline-none focus:border-brand transition-colors"
-                                    autofocus
                                 />
                             </div>
                         </div>
@@ -228,10 +227,9 @@
 
             <!-- Overlay invisível para fechar o dropdown ao clicar fora -->
             {#if showEventDropdown}
-                <!-- svelte-ignore a11y_click_events_have_key_events -->
-                <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-                <div 
-                    class="fixed inset-0 z-[9]" 
+                <div
+                    role="presentation"
+                    class="fixed inset-0 z-[9]"
                     onclick={() => {showEventDropdown = false; eventSearchTerm = "";}}
                 ></div>
             {/if}
@@ -354,6 +352,7 @@
                 </div>
                 <button
                     onclick={closeFormModal}
+                    aria-label="Fechar formulário"
                     class="p-2 text-text-secondary hover:text-red-500 hover:bg-red-500/10 rounded-xl transition-colors"
                 >
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>

@@ -422,10 +422,12 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
                         <label
+                            for="act-name"
                             class="block text-[10px] uppercase font-bold text-text-secondary mb-2"
                             >Nome da Atividade *</label
                         >
                         <input
+                            id="act-name"
                             type="text"
                             bind:value={formData.name}
                             required
@@ -434,10 +436,12 @@
                     </div>
                     <div>
                         <label
+                            for="act-place"
                             class="block text-[10px] uppercase font-bold text-text-secondary mb-2"
                             >Local *</label
                         >
                         <input
+                            id="act-place"
                             type="text"
                             bind:value={formData.place}
                             required
@@ -446,10 +450,12 @@
                     </div>
                     <div>
                         <label
+                            for="act-start-date"
                             class="block text-[10px] uppercase font-bold text-text-secondary mb-2"
                             >Data de Início *</label
                         >
                         <input
+                            id="act-start-date"
                             type="date"
                             bind:value={formData.start_date}
                             required
@@ -458,10 +464,12 @@
                     </div>
                     <div>
                         <label
+                            for="act-duration-days"
                             class="block text-[10px] uppercase font-bold text-text-secondary mb-2"
                             >Duração (Dias) *</label
                         >
                         <input
+                            id="act-duration-days"
                             type="number"
                             bind:value={formData.duration_days}
                             required
@@ -471,10 +479,12 @@
                     </div>
                     <div>
                         <label
+                            for="act-image"
                             class="block text-[10px] uppercase font-bold text-text-secondary mb-2"
                             >URL da Imagem</label
                         >
                         <input
+                            id="act-image"
                             type="text"
                             bind:value={formData.image}
                             class="w-full bg-bg-primary border border-border-ui rounded-xl px-4 py-3 text-text-primary focus:border-brand outline-none transition-all"
@@ -485,6 +495,7 @@
                     {#if activityType === "App\\Models\\Camping"}
                         <div>
                             <label
+                                for="act-category"
                                 class="block text-[10px] uppercase font-bold text-text-secondary mb-2"
                                 >Categoria *</label
                             >
@@ -496,6 +507,7 @@
                                 </div>
                             {:else}
                                 <select
+                                    id="act-category"
                                     bind:value={formData.category_id}
                                     required
                                     class="w-full bg-bg-primary border border-border-ui rounded-xl px-4 py-3 text-text-primary focus:border-brand outline-none transition-all"
@@ -530,10 +542,12 @@
                     >
                         <div>
                             <label
+                                for="evt-minimal-age"
                                 class="block text-[10px] uppercase font-bold text-text-secondary mb-2"
                                 >Idade Mínima</label
                             >
                             <input
+                                id="evt-minimal-age"
                                 type="number"
                                 bind:value={eventData.minimal_age}
                                 required
@@ -543,10 +557,12 @@
                         </div>
                         <div>
                             <label
+                                for="evt-ticket-price"
                                 class="block text-[10px] uppercase font-bold text-text-secondary mb-2"
                                 >Preço do Ingresso (R$)</label
                             >
                             <input
+                                id="evt-ticket-price"
                                 type="number"
                                 bind:value={eventData.ticket_price}
                                 required
@@ -567,10 +583,12 @@
                         </div>
                         <div>
                             <label
+                                for="evt-sale-start"
                                 class="block text-[10px] uppercase font-bold text-text-secondary mb-2"
                                 >Início das Vendas</label
                             >
                             <input
+                                id="evt-sale-start"
                                 type="date"
                                 bind:value={eventData.sale_start_date}
                                 required
@@ -579,10 +597,12 @@
                         </div>
                         <div>
                             <label
+                                for="evt-payment-link"
                                 class="block text-[10px] uppercase font-bold text-text-secondary mb-2"
                                 >Link de Pagamento</label
                             >
                             <input
+                                id="evt-payment-link"
                                 type="text"
                                 bind:value={eventData.payment_link}
                                 class="w-full bg-bg-primary border border-border-ui rounded-xl px-4 py-3 text-text-primary focus:border-brand outline-none"
@@ -590,10 +610,12 @@
                         </div>
                         <div>
                             <label
+                                for="evt-total-vacancies"
                                 class="block text-[10px] uppercase font-bold text-text-secondary mb-2"
                                 >Total de Vagas</label
                             >
                             <input
+                                id="evt-total-vacancies"
                                 type="number"
                                 bind:value={formData.total_vacancies}
                                 min="0"
@@ -624,10 +646,12 @@
                             >
                                 <div>
                                     <label
+                                        for="camp-notice"
                                         class="block text-[10px] uppercase font-bold text-text-secondary mb-2"
                                         >Link do Edital</label
                                     >
                                     <input
+                                        id="camp-notice"
                                         type="text"
                                         bind:value={campingData.notice}
                                         class="w-full bg-bg-primary border border-border-ui rounded-xl px-4 py-3 text-text-primary focus:border-brand outline-none"
@@ -635,10 +659,12 @@
                                 </div>
                                 <div>
                                     <label
+                                        for="camp-term"
                                         class="block text-[10px] uppercase font-bold text-text-secondary mb-2"
                                         >Link dos Termos</label
                                     >
                                     <input
+                                        id="camp-term"
                                         type="text"
                                         bind:value={campingData.term}
                                         class="w-full bg-bg-primary border border-border-ui rounded-xl px-4 py-3 text-text-primary focus:border-brand outline-none"
@@ -657,10 +683,12 @@
                                 >
                                     <div>
                                         <label
+                                            for="camp-man-vacancies"
                                             class="block text-[10px] font-bold text-text-secondary mb-2"
                                             >Homem</label
                                         >
                                         <input
+                                            id="camp-man-vacancies"
                                             type="number"
                                             bind:value={
                                                 campingData.planned_man_vacancies
@@ -672,10 +700,12 @@
                                     </div>
                                     <div>
                                         <label
+                                            for="camp-woman-vacancies"
                                             class="block text-[10px] font-bold text-text-secondary mb-2"
                                             >Mulher</label
                                         >
                                         <input
+                                            id="camp-woman-vacancies"
                                             type="number"
                                             bind:value={
                                                 campingData.planned_woman_vacancies
@@ -687,10 +717,12 @@
                                     </div>
                                     <div>
                                         <label
+                                            for="camp-couple-vacancies"
                                             class="block text-[10px] font-bold text-text-secondary mb-2"
                                             >Casal</label
                                         >
                                         <input
+                                            id="camp-couple-vacancies"
                                             type="number"
                                             bind:value={
                                                 campingData.planned_couple_vacancies
@@ -725,10 +757,12 @@
                                 <div class="space-y-4">
                                     <div>
                                         <label
+                                            for="camp-camper-fee"
                                             class="block text-[10px] uppercase font-bold text-text-secondary mb-2"
                                             >Taxa de Inscrição (R$)</label
                                         >
                                         <input
+                                            id="camp-camper-fee"
                                             type="number"
                                             bind:value={campingData.camper_fee}
                                             required
@@ -739,10 +773,12 @@
                                     <div class="grid grid-cols-2 gap-4 pt-2">
                                         <div>
                                             <label
+                                                for="camp-raffle-camper-start"
                                                 class="block text-[10px] font-bold text-text-secondary mb-2"
                                                 >Início Inscrição (Sorteio)</label
                                             >
                                             <input
+                                                id="camp-raffle-camper-start"
                                                 type="date"
                                                 bind:value={
                                                     campingData.raffle_camper_subscription_start_date
@@ -753,10 +789,12 @@
                                         </div>
                                         <div>
                                             <label
+                                                for="camp-raffle-camper-end"
                                                 class="block text-[10px] font-bold text-text-secondary mb-2"
                                                 >Fim Inscrição (Sorteio)</label
                                             >
                                             <input
+                                                id="camp-raffle-camper-end"
                                                 type="date"
                                                 bind:value={
                                                     campingData.raffle_camper_subscription_end_date
@@ -767,10 +805,12 @@
                                         </div>
                                         <div class="col-span-2">
                                             <label
+                                                for="camp-raffle-camper-date"
                                                 class="block text-[10px] font-bold text-text-secondary mb-2"
                                                 >Data do Sorteio</label
                                             >
                                             <input
+                                                id="camp-raffle-camper-date"
                                                 type="date"
                                                 bind:value={
                                                     campingData.raffle_camper_date
@@ -785,10 +825,12 @@
                                     >
                                         <div>
                                             <label
+                                                for="camp-camper-reg-start"
                                                 class="block text-[10px] font-bold text-text-secondary mb-2"
                                                 >Início Registro (Geral)</label
                                             >
                                             <input
+                                                id="camp-camper-reg-start"
                                                 type="date"
                                                 bind:value={
                                                     campingData.camper_registration_start_date
@@ -799,10 +841,12 @@
                                         </div>
                                         <div>
                                             <label
+                                                for="camp-camper-reg-end"
                                                 class="block text-[10px] font-bold text-text-secondary mb-2"
                                                 >Fim Registro (Geral)</label
                                             >
                                             <input
+                                                id="camp-camper-reg-end"
                                                 type="date"
                                                 bind:value={
                                                     campingData.camper_registration_end_date
@@ -813,10 +857,12 @@
                                         </div>
                                         <div class="col-span-2">
                                             <label
+                                                for="camp-camper-pay-link"
                                                 class="block text-[10px] font-bold text-text-secondary mb-2"
                                                 >Link de Pagamento</label
                                             >
                                             <input
+                                                id="camp-camper-pay-link"
                                                 type="text"
                                                 bind:value={
                                                     campingData.camper_payment_link
@@ -826,10 +872,12 @@
                                         </div>
                                         <div class="col-span-2">
                                             <label
+                                                for="camp-camper-pay-date"
                                                 class="block text-[10px] font-bold text-text-secondary mb-2"
                                                 >Data Limite de Pgto</label
                                             >
                                             <input
+                                                id="camp-camper-pay-date"
                                                 type="date"
                                                 bind:value={
                                                     campingData.camper_payment_date
@@ -853,10 +901,12 @@
                                 <div class="space-y-4">
                                     <div>
                                         <label
+                                            for="camp-servant-fee"
                                             class="block text-[10px] uppercase font-bold text-text-secondary mb-2"
                                             >Taxa de Inscrição (R$)</label
                                         >
                                         <input
+                                            id="camp-servant-fee"
                                             type="number"
                                             bind:value={campingData.servant_fee}
                                             required
@@ -867,10 +917,12 @@
                                     <div class="grid grid-cols-2 gap-4 pt-2">
                                         <div>
                                             <label
+                                                for="camp-raffle-servant-start"
                                                 class="block text-[10px] font-bold text-text-secondary mb-2"
                                                 >Início Inscrição (Sorteio)</label
                                             >
                                             <input
+                                                id="camp-raffle-servant-start"
                                                 type="date"
                                                 bind:value={
                                                     campingData.raffle_servant_subscription_start_date
@@ -881,10 +933,12 @@
                                         </div>
                                         <div>
                                             <label
+                                                for="camp-raffle-servant-end"
                                                 class="block text-[10px] font-bold text-text-secondary mb-2"
                                                 >Fim Inscrição (Sorteio)</label
                                             >
                                             <input
+                                                id="camp-raffle-servant-end"
                                                 type="date"
                                                 bind:value={
                                                     campingData.raffle_servant_subscription_end_date
@@ -895,10 +949,12 @@
                                         </div>
                                         <div class="col-span-2">
                                             <label
+                                                for="camp-raffle-servant-date"
                                                 class="block text-[10px] font-bold text-text-secondary mb-2"
                                                 >Data do Sorteio</label
                                             >
                                             <input
+                                                id="camp-raffle-servant-date"
                                                 type="date"
                                                 bind:value={
                                                     campingData.raffle_servant_date
@@ -913,10 +969,12 @@
                                     >
                                         <div>
                                             <label
+                                                for="camp-servant-reg-start"
                                                 class="block text-[10px] font-bold text-text-secondary mb-2"
                                                 >Início Registro (Geral)</label
                                             >
                                             <input
+                                                id="camp-servant-reg-start"
                                                 type="date"
                                                 bind:value={
                                                     campingData.servant_registration_start_date
@@ -927,10 +985,12 @@
                                         </div>
                                         <div>
                                             <label
+                                                for="camp-servant-reg-end"
                                                 class="block text-[10px] font-bold text-text-secondary mb-2"
                                                 >Fim Registro (Geral)</label
                                             >
                                             <input
+                                                id="camp-servant-reg-end"
                                                 type="date"
                                                 bind:value={
                                                     campingData.servant_registration_end_date
@@ -941,10 +1001,12 @@
                                         </div>
                                         <div class="col-span-2">
                                             <label
+                                                for="camp-servant-pay-link"
                                                 class="block text-[10px] font-bold text-text-secondary mb-2"
                                                 >Link de Pagamento</label
                                             >
                                             <input
+                                                id="camp-servant-pay-link"
                                                 type="text"
                                                 bind:value={
                                                     campingData.servant_payment_link
@@ -954,10 +1016,12 @@
                                         </div>
                                         <div class="col-span-2">
                                             <label
+                                                for="camp-servant-pay-date"
                                                 class="block text-[10px] font-bold text-text-secondary mb-2"
                                                 >Data Limite de Pgto</label
                                             >
                                             <input
+                                                id="camp-servant-pay-date"
                                                 type="date"
                                                 bind:value={
                                                     campingData.servant_payment_date
@@ -980,10 +1044,12 @@
                                                 {#each sectorVacancies as sv}
                                                     <div>
                                                         <label
+                                                            for="sector-vac-{sv.sector_id ?? sv.id ?? sv.name}"
                                                             class="block text-[10px] font-bold text-text-secondary mb-2"
                                                             >{sv.name}</label
                                                         >
                                                         <input
+                                                            id="sector-vac-{sv.sector_id ?? sv.id ?? sv.name}"
                                                             type="number"
                                                             bind:value={
                                                                 sv.base_vacancies

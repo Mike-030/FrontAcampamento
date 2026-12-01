@@ -1,11 +1,13 @@
 <script>
     import { onMount } from "svelte";
     import Modal from "../ui/Modal.svelte";
-    import { user as authUser, updateUser } from "$lib/stores/auth.js";
-    import { API_URL } from "$lib/services/api.js";
+    import { user as authUser, updateUser } from "$lib/stores/auth.js"s
+
 
     let { token, isAdmin = false } = $props();
     let canManageRoles = $derived(isAdmin || $authUser?.is_admin === true);
+
+    const API_URL = import.meta.env.VITE_API_URL;
 
     let users = $state([]);
     let loadingUsers = $state(true);
@@ -363,7 +365,7 @@
     }
 </script>
 
-<div class="space-y-8 animate-fade-in ">
+<div class="space-y-8 animate-fade-in">
     {#if !selectedUser}
         <div>
             <h2 class="text-3xl font-black mb-6">Usuários Cadastrados</h2>
@@ -474,14 +476,18 @@
                                                 {/if}
                                             </div>
                                         </td>
-                                        <td
-                                            class="px-6 py-4"
-                                        >
-                                            <div class="flex flex-wrap justify-end gap-2">
+                                        <td class="px-6 py-4">
+                                            <div
+                                                class="flex flex-wrap justify-end gap-2"
+                                            >
                                                 {#if canManageRoles}
                                                     <button
                                                         type="button"
-                                                        disabled={updatingRoleUserId === user.id || (user.is_admin && $authUser?.id === user.id)}
+                                                        disabled={updatingRoleUserId ===
+                                                            user.id ||
+                                                            (user.is_admin &&
+                                                                $authUser?.id ===
+                                                                    user.id)}
                                                         onclick={() =>
                                                             requestToggleRole(
                                                                 user,
@@ -500,7 +506,8 @@
                                                     </button>
                                                     <button
                                                         type="button"
-                                                        disabled={updatingRoleUserId === user.id}
+                                                        disabled={updatingRoleUserId ===
+                                                            user.id}
                                                         onclick={() =>
                                                             requestToggleRole(
                                                                 user,
@@ -518,6 +525,49 @@
                                                             : "Promover Conselheiro"}
                                                     </button>
                                                 {/if}
+                                                <button
+                                                    type="button"
+                                                    disabled={updatingRoleUserId ===
+                                                        user.id ||
+                                                        (user.is_admin &&
+                                                            $authUser?.id ===
+                                                                user.id)}
+                                                    onclick={() =>
+                                                        requestToggleRole(
+                                                            user,
+                                                            "is_admin",
+                                                        )}
+                                                    class="px-3.5 py-2 rounded-full text-[10px] font-bold transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed {user.is_admin
+                                                        ? 'bg-red-500/10 text-red-500 border border-red-500/25 hover:bg-red-500 hover:text-white'
+                                                        : 'bg-brand/10 text-brand border border-brand/30 hover:bg-brand hover:text-white'}"
+                                                    title={user.is_admin
+                                                        ? "Remover cargo de Administrador"
+                                                        : "Promover a Administrador"}
+                                                >
+                                                    {user.is_admin
+                                                        ? "Remover Admin"
+                                                        : "Promover Admin"}
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    disabled={updatingRoleUserId ===
+                                                        user.id}
+                                                    onclick={() =>
+                                                        requestToggleRole(
+                                                            user,
+                                                            "is_counselor",
+                                                        )}
+                                                    class="px-3.5 py-2 rounded-full text-[10px] font-bold transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed {user.is_counselor
+                                                        ? 'bg-red-500/10 text-red-500 border border-red-500/25 hover:bg-red-500 hover:text-white'
+                                                        : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-600 hover:text-white'}"
+                                                    title={user.is_counselor
+                                                        ? "Remover cargo de Conselheiro"
+                                                        : "Promover a Conselheiro"}
+                                                >
+                                                    {user.is_counselor
+                                                        ? "Remover Conselheiro"
+                                                        : "Promover Conselheiro"}
+                                                </button>
                                                 <button
                                                     type="button"
                                                     onclick={() =>
@@ -582,7 +632,9 @@
             <div
                 class="bg-bg-secondary border border-border-ui p-8 rounded-[2.5rem] mb-8"
             >
-                <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                <div
+                    class="flex flex-wrap items-center justify-between gap-4 mb-6"
+                >
                     <h2 class="text-2xl font-black">Informações do Usuário</h2>
                     <div class="flex flex-wrap gap-2">
                         {#if selectedUser.is_admin}
@@ -705,28 +757,94 @@
                         </div>
                     {/if}
                 </div>
-                
-                <div class="mt-6 pt-6 border-t border-border-ui flex flex-wrap items-center gap-3">
+
+                <div
+                    class="mt-6 pt-6 border-t border-border-ui flex flex-wrap items-center gap-3"
+                >
                     <button
                         type="button"
                         onclick={() => viewDocument(selectedUser)}
                         class="px-6 py-3 bg-brand text-white font-bold rounded-xl hover:brightness-110 transition-all flex items-center gap-2 cursor-pointer"
                     >
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            ><rect
+                                width="18"
+                                height="18"
+                                x="3"
+                                y="3"
+                                rx="2"
+                                ry="2"
+                            /><circle cx="9" cy="9" r="2" /><path
+                                d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"
+                            /></svg
+                        >
                         Ver Documento
                     </button>
 
+                    <button
+                        type="button"
+                        disabled={updatingRoleUserId === selectedUser.id ||
+                            (selectedUser.is_admin &&
+                                $authUser?.id === selectedUser.id)}
+                        onclick={() =>
+                            requestToggleRole(selectedUser, "is_admin")}
+                        class="px-6 py-3 font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed {selectedUser.is_admin
+                            ? 'bg-red-500/10 text-red-500 border border-red-500/25 hover:bg-red-500 hover:text-white'
+                            : 'bg-brand/10 text-brand border border-brand/30 hover:bg-brand hover:text-white'}"
+                    >
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            width="18"
+                            height="18"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            ><path
+                                d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"
+                            /></svg
+                        >
+                        {selectedUser.is_admin
+                            ? "Remover Admin"
+                            : "Promover Admin"}
+                    </button>
                     {#if canManageRoles}
                         <button
                             type="button"
-                            disabled={updatingRoleUserId === selectedUser.id || (selectedUser.is_admin && $authUser?.id === selectedUser.id)}
+                            disabled={updatingRoleUserId === selectedUser.id ||
+                                (selectedUser.is_admin &&
+                                    $authUser?.id === selectedUser.id)}
                             onclick={() =>
                                 requestToggleRole(selectedUser, "is_admin")}
                             class="px-6 py-3 font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed {selectedUser.is_admin
                                 ? 'bg-red-500/10 text-red-500 border border-red-500/25 hover:bg-red-500 hover:text-white'
                                 : 'bg-brand/10 text-brand border border-brand/30 hover:bg-brand hover:text-white'}"
                         >
-                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="18"
+                                height="18"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2.5"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                ><path
+                                    d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"
+                                /></svg
+                            >
                             {selectedUser.is_admin
                                 ? "Remover Admin"
                                 : "Promover Admin"}
@@ -741,7 +859,51 @@
                                 ? 'bg-red-500/10 text-red-500 border border-red-500/25 hover:bg-red-500 hover:text-white'
                                 : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-600 hover:text-white'}"
                         >
-                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="18"
+                                height="18"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2.5"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                ><path
+                                    d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"
+                                /><circle cx="9" cy="7" r="4" /><polyline
+                                    points="16 11 18 13 22 9"
+                                /></svg
+                            >
+                            {selectedUser.is_counselor
+                                ? "Remover Conselheiro"
+                                : "Promover Conselheiro"}
+                        </button>
+                        <button
+                            type="button"
+                            disabled={updatingRoleUserId === selectedUser.id}
+                            onclick={() =>
+                                requestToggleRole(selectedUser, "is_counselor")}
+                            class="px-6 py-3 font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed {selectedUser.is_counselor
+                                ? 'bg-red-500/10 text-red-500 border border-red-500/25 hover:bg-red-500 hover:text-white'
+                                : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-600 hover:text-white'}"
+                        >
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                width="18"
+                                height="18"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2.5"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                ><path
+                                    d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"
+                                /><circle cx="9" cy="7" r="4" /><polyline
+                                    points="16 11 18 13 22 9"
+                                /></svg
+                            >
                             {selectedUser.is_counselor
                                 ? "Remover Conselheiro"
                                 : "Promover Conselheiro"}
@@ -905,7 +1067,7 @@
 
 {#if editingSubscription}
     <div
-        class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in "
+        class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in"
     >
         <div
             class="bg-bg-secondary w-full max-w-lg rounded-[2.5rem] shadow-2xl overflow-hidden border border-border-ui transform transition-all"
@@ -1030,10 +1192,14 @@
 
 {#if showDocumentModal && viewingDocumentUser}
     <div
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in "
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in"
     >
-        <div class="bg-bg-secondary w-full max-w-2xl rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col border border-border-ui transform transition-all">
-            <div class="p-6 border-b border-border-ui flex items-center justify-between bg-bg-primary/50">
+        <div
+            class="bg-bg-secondary w-full max-w-2xl rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col border border-border-ui transform transition-all"
+        >
+            <div
+                class="p-6 border-b border-border-ui flex items-center justify-between bg-bg-primary/50"
+            >
                 <h3 class="text-2xl font-black text-text-primary">
                     Documento de {viewingDocumentUser.name}
                 </h3>
@@ -1041,23 +1207,43 @@
                     onclick={closeDocumentModal}
                     class="p-2 text-text-secondary hover:text-red-500 hover:bg-red-500/10 rounded-xl transition-colors"
                 >
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        ><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg
+                    >
                 </button>
             </div>
-            <div class="p-6 overflow-y-auto flex-1 bg-bg-primary flex justify-center items-center">
+            <div
+                class="p-6 overflow-y-auto flex-1 bg-bg-primary flex justify-center items-center"
+            >
                 {#if viewingDocumentUser.photo}
-                    <img 
-                        src={viewingDocumentUser.photo.startsWith('http') || viewingDocumentUser.photo.startsWith('data: ') ? viewingDocumentUser.photo : `${API_URL}/storage/${viewingDocumentUser.photo}`} 
-                        alt="Documento" 
-                        class="max-w-full max-h-[60vh] rounded-xl object-contain border border-border-ui shadow-md" 
+                    <img
+                        src={viewingDocumentUser.photo.startsWith("http") ||
+                        viewingDocumentUser.photo.startsWith("data: ")
+                            ? viewingDocumentUser.photo
+                            : `${API_URL}/storage/${viewingDocumentUser.photo}`}
+                        alt="Documento"
+                        class="max-w-full max-h-[60vh] rounded-xl object-contain border border-border-ui shadow-md"
                     />
                 {:else}
-                    <div class="text-center py-12 text-text-secondary font-bold">
+                    <div
+                        class="text-center py-12 text-text-secondary font-bold"
+                    >
                         <p>Este usuário não possui documento cadastrado.</p>
                     </div>
                 {/if}
             </div>
-            <div class="p-6 border-t border-border-ui bg-bg-secondary flex justify-end">
+            <div
+                class="p-6 border-t border-border-ui bg-bg-secondary flex justify-end"
+            >
                 <button
                     onclick={closeDocumentModal}
                     class="px-6 py-3 bg-bg-primary text-text-secondary font-bold rounded-xl border border-border-ui hover:bg-text-primary/5 transition-colors"
@@ -1070,4 +1256,3 @@
 {/if}
 
 <Modal {modalState} {closeModal} />
-

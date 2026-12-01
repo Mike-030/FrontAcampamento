@@ -349,6 +349,7 @@
             </div>
             <button
                 onclick={closeNotification}
+                aria-label="Fechar notificação"
                 class="text-current opacity-50 hover:opacity-100 transition-opacity flex-shrink-0"
             >
                 <svg

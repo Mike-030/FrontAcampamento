@@ -971,10 +971,6 @@
                 currentPage={eventsCurrentPage}
                 totalPages={eventsTotalPages}
                 requestDeleteEvent={requestDeleteEvent}
-                onEditEvent={(evt) => {
-                    selectedEvent = evt;
-                    activeTab = "event_form";
-                }}
             />
         {:else if activeTab === "raffle" && isStaff}
             <!-- Componente: Painel de Sorteio (Admin e Conselheiro) -->

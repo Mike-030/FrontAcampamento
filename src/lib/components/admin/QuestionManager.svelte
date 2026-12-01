@@ -316,11 +316,13 @@
                     <form onsubmit={saveQuestion} class="space-y-4">
                         <div>
                             <label
+                                for="question-text"
                                 class="block text-sm font-bold text-text-secondary mb-1 uppercase tracking-wider"
                             >
                                 Pergunta
                             </label>
                             <textarea
+                                id="question-text"
                                 required
                                 bind:value={formText}
                                 rows="3"
@@ -329,11 +331,13 @@
                         </div>
                         <div>
                             <label
+                                for="question-order"
                                 class="block text-sm font-bold text-text-secondary mb-1 uppercase tracking-wider"
                             >
                                 Ordem
                             </label>
                             <input
+                                id="question-order"
                                 type="number"
                                 bind:value={formOrder}
                                 class="w-full bg-bg-primary border border-border-ui rounded-xl px-4 py-3 text-text-primary focus:outline-none focus:border-brand transition-colors"
@@ -341,11 +345,13 @@
                         </div>
                         <div>
                             <label
+                                for="question-type"
                                 class="block text-sm font-bold text-text-secondary mb-1 uppercase tracking-wider"
                             >
                                 Tipo
                             </label>
                             <select
+                                id="question-type"
                                 bind:value={formType}
                                 class="w-full bg-bg-primary border border-border-ui rounded-xl px-4 py-3 text-text-primary focus:outline-none focus:border-brand transition-colors"
                             >
@@ -357,9 +363,9 @@
                         {#if formType.startsWith('Fechada')}
                             <div class="space-y-3 border border-border-ui p-4 rounded-xl bg-bg-primary/50">
                                 <div class="flex items-center justify-between">
-                                    <label class="block text-sm font-bold text-text-secondary uppercase tracking-wider">
+                                    <span class="block text-sm font-bold text-text-secondary uppercase tracking-wider">
                                         Opções de Resposta
-                                    </label>
+                                    </span>
                                     <button
                                         type="button"
                                         onclick={addOption}
@@ -512,11 +518,13 @@
 
                     <div class="mb-6">
                         <label
+                            for="question-category-select"
                             class="block text-sm font-bold text-text-secondary mb-1 uppercase tracking-wider"
                         >
                             Selecione a Categoria (Acampamento)
                         </label>
                         <select
+                            id="question-category-select"
                             bind:value={selectedCategoryId}
                             class="w-full bg-bg-primary border border-border-ui rounded-xl px-4 py-3 text-text-primary focus:outline-none focus:border-brand transition-colors"
                         >
@@ -543,10 +551,12 @@
                         >
                             <div class="flex-1">
                                 <label
+                                    for="question-link-select"
                                     class="block text-xs font-bold text-text-secondary mb-1 uppercase"
                                     >Pergunta</label
                                 >
                                 <select
+                                    id="question-link-select"
                                     bind:value={linkForm.question_id}
                                     required
                                     class="w-full bg-bg-primary border border-border-ui rounded-lg px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-brand transition-colors"

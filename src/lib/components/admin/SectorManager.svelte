@@ -363,6 +363,8 @@
                                 <div class="flex items-center gap-2">
                                     <button
                                         onclick={() => editSector(sector)}
+                                        aria-label="Editar setor"
+                                        title="Editar setor"
                                         class="p-2 bg-text-primary/5 text-brand rounded-lg hover:bg-brand/10 transition-colors"
                                     >
                                         <svg
@@ -382,6 +384,8 @@
                                     </button>
                                     <button
                                         onclick={() => deleteSector(sector.id)}
+                                        aria-label="Excluir setor"
+                                        title="Excluir setor"
                                         class="p-2 bg-text-primary/5 text-red-500 rounded-lg hover:bg-red-500/10 transition-colors"
                                     >
                                         <svg

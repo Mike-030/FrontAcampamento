@@ -252,7 +252,7 @@
     <div class="flex flex-col gap-4">
         <button
             type="button"
-            onclick={onBack}
+            onclick={() => onBack()}
             class="self-start inline-flex items-center gap-2 text-text-secondary hover:text-brand transition-colors font-bold text-sm uppercase tracking-wider cursor-pointer"
         >
             <svg
