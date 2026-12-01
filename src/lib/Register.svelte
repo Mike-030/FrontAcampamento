@@ -113,8 +113,15 @@
     function applyPhoneMask(val) {
         let v = val.replace(/\D/g, "");
         if (v.length > 11) v = v.slice(0, 11);
-        if (v.length > 2) v = `(${v.slice(0, 2)}) ${v.slice(2)}`;
-        if (v.length > 10) v = `${v.slice(0, 10)}-${v.slice(10)}`;
+        if (v.length > 10) {
+            return `(${v.slice(0, 2)}) ${v.slice(2, 7)}-${v.slice(7)}`;
+        }
+        if (v.length > 6) {
+            return `(${v.slice(0, 2)}) ${v.slice(2, 6)}-${v.slice(6)}`;
+        }
+        if (v.length > 2) {
+            return `(${v.slice(0, 2)}) ${v.slice(2)}`;
+        }
         return v;
     }
 
@@ -173,8 +180,8 @@
         }
 
         const rawPhone = maskedPhone.replace(/\D/g, "");
-        if (rawPhone.length < 10) {
-            error = "Por favor, informe um número de celular válido.";
+        if (rawPhone.length < 10 || rawPhone.length > 11) {
+            error = "Por favor, informe um número de telefone válido com 10 ou 11 dígitos (com DDD).";
             showModal("error", error);
             loading = false;
             return;

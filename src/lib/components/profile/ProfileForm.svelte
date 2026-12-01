@@ -192,8 +192,15 @@
     function formatPhone(raw) {
         let v = String(raw || "").replace(/\D/g, "");
         if (v.length > 11) v = v.slice(0, 11);
-        if (v.length > 2) v = `(${v.slice(0, 2)}) ${v.slice(2)}`;
-        if (v.length > 10) v = `${v.slice(0, 10)}-${v.slice(10)}`;
+        if (v.length > 10) {
+            return `(${v.slice(0, 2)}) ${v.slice(2, 7)}-${v.slice(7)}`;
+        }
+        if (v.length > 6) {
+            return `(${v.slice(0, 2)}) ${v.slice(2, 6)}-${v.slice(6)}`;
+        }
+        if (v.length > 2) {
+            return `(${v.slice(0, 2)}) ${v.slice(2)}`;
+        }
         return v;
     }
 

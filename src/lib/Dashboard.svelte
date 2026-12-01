@@ -745,13 +745,20 @@
     /** @param {(() => void) | null} onSuccess */
     async function performUpdateProfile(onSuccess = null) {
         try {
+            const cleanPhone = String(userData.phone || "").replace(/\D/g, "");
+            if (cleanPhone.length < 10 || cleanPhone.length > 11) {
+                showModal(
+                    "error",
+                    "Por favor, informe um número de telefone válido com 10 ou 11 dígitos (com DDD).",
+                );
+                return;
+            }
+
             /** @type {Record<string, any>} */
             const payload = {
                 name: userData.name,
                 email: userData.email,
-                phone: userData.phone
-                    ? String(userData.phone).replace(/\D/g, "")
-                    : undefined,
+                phone: cleanPhone,
                 marital_status_id: userData.marital_status_id
                     ? Number(userData.marital_status_id)
                     : undefined,
