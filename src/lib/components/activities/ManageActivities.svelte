@@ -3,6 +3,7 @@
     import ActivityForm from "./ActivityForm.svelte";
     import Modal from "../ui/Modal.svelte";
     import { API_URL, resolveMediaUrl } from "$lib/services/api.js";
+    import { resizableColumns } from "$lib/actions/resizableColumns.js";
 
     let {
         events = [],
@@ -468,7 +469,10 @@
             </div>
         {:else}
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm text-text-primary">
+                <table
+                    use:resizableColumns
+                    class="w-full text-left text-sm text-text-primary"
+                >
                     <thead
                         class="text-xs uppercase bg-bg-primary border-b border-border-ui"
                     >
@@ -534,7 +538,8 @@
                                         {/if}
                                     </td>
                                 {/if}
-                                <td class="px-6 py-4 flex justify-end gap-2">
+                                <td class="px-6 py-4">
+                                    <div class="flex flex-wrap justify-end gap-2">
                                     {#if isViewingOnlySelected}
                                         <button
                                             onclick={() => viewForm(sub)}
@@ -601,6 +606,7 @@
                                         >
                                         Editar Inscrição
                                     </button>
+                                    </div>
                                 </td>
                             </tr>
                         {/each}
@@ -916,7 +922,10 @@
             class="bg-bg-secondary border border-border-ui rounded-[2rem] overflow-hidden shadow-xl"
         >
             <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm text-text-primary">
+                <table
+                    use:resizableColumns
+                    class="w-full text-left text-sm text-text-primary"
+                >
                     <thead
                         class="text-xs uppercase bg-bg-primary border-b border-border-ui"
                     >
@@ -955,7 +964,8 @@
                                 <td class="px-6 py-4 text-center font-medium">
                                     {event.pre_registrations_count || 0}
                                 </td>
-                                <td class="px-6 py-4 flex justify-end gap-2">
+                                <td class="px-6 py-4">
+                                    <div class="flex flex-wrap justify-end gap-2">
                                     <button
                                         onclick={() =>
                                             openSubscribersList(event)}
@@ -1054,6 +1064,7 @@
                                             >
                                         </button>
                                     {/if}
+                                    </div>
                                 </td>
                             </tr>
                         {/each}

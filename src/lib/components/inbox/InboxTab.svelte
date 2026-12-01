@@ -2,6 +2,7 @@
     import { API_URL } from "$lib/services/api.js";
     import { onMount } from "svelte";
     import { token as auth_token } from "$lib/stores/auth.js";
+    import { resizableColumns } from "$lib/actions/resizableColumns.js";
 
     let { selectedMessage = $bindable(null), onCoupleInviteAccepted = null, showModal = null, closeModal = null, onPaySubscription = null } = $props();
 
@@ -273,7 +274,10 @@
         class="bg-bg-secondary rounded-3xl border border-border-ui overflow-hidden shadow-sm"
     >
         <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+            <table
+                use:resizableColumns
+                class="w-full text-left border-collapse"
+            >
                 <thead>
                     <tr
                         class="border-b border-border-ui bg-bg-primary/50 text-text-secondary uppercase text-xs tracking-wider"

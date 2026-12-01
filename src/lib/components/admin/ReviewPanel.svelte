@@ -1,6 +1,7 @@
 <script>
     import { API_URL } from "$lib/services/api.js";
     import { onMount } from "svelte";
+    import { resizableColumns } from "$lib/actions/resizableColumns.js";
 
     let { token, events = [], showModal, closeModal } = $props();
 
@@ -262,7 +263,10 @@
                 </div>
             {:else}
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
+                    <table
+                        use:resizableColumns
+                        class="w-full text-left border-collapse"
+                    >
                         <thead>
                             <tr class="border-b-2 border-border-ui">
                                 <th class="py-4 px-4 font-bold text-text-secondary uppercase tracking-wider text-xs">Campista</th>

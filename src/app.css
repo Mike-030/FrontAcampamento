@@ -70,3 +70,58 @@ body {
   background: var(--border-ui);
   border-radius: 99px;
 }
+
+/* Colunas expansíveis / redimensionáveis nas tabelas de exibição */
+table.resizable-table th.resizable-th {
+  position: relative;
+  user-select: none;
+}
+
+table.resizable-table-active th,
+table.resizable-table-active td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+}
+
+.col-resize-handle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 10px;
+  height: 100%;
+  cursor: col-resize;
+  touch-action: none;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.col-resize-handle::after {
+  content: "";
+  width: 2px;
+  height: 60%;
+  border-radius: 9999px;
+  background-color: var(--color-border-ui);
+  opacity: 0.65;
+  transition: background-color 0.15s ease, height 0.15s ease, opacity 0.15s ease;
+}
+
+.col-resize-handle:hover::after,
+.col-resize-handle:focus-visible::after,
+.col-resize-handle.is-resizing::after {
+  background-color: var(--color-brand);
+  height: 100%;
+  opacity: 1;
+}
+
+.col-resize-handle:focus-visible {
+  outline: none;
+}
+
+body.col-resizing,
+body.col-resizing * {
+  cursor: col-resize !important;
+  user-select: none !important;
+}

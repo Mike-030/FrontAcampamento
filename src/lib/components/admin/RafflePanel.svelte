@@ -1,5 +1,6 @@
 <script>
     import { API_URL } from "$lib/services/api.js";
+    import { resizableColumns } from "$lib/actions/resizableColumns.js";
 
     let { token, isAdmin = false, showModal = null, closeModal = null } = $props();
 
@@ -403,7 +404,10 @@
                     </div>
                 {:else}
                     <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse text-sm">
+                        <table
+                            use:resizableColumns
+                            class="w-full text-left border-collapse text-sm"
+                        >
                             <thead>
                                 <tr
                                     class="border-b border-border-ui text-text-secondary uppercase text-[10px] tracking-wider"
