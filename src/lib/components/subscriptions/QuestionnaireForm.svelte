@@ -1,4 +1,5 @@
 <script>
+    import { API_URL } from "$lib/services/api.js";
     import { onMount } from 'svelte';
 
     let {
@@ -9,8 +10,6 @@
         showModal,
         closeModal
     } = $props();
-
-    const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000/api";
 
     let loading = $state(true);
     let submitting = $state(false);

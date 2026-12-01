@@ -1,5 +1,7 @@
 <script>
-    let { token, showModal = null, closeModal = null } = $props();
+    import { API_URL } from "$lib/services/api.js";
+
+    let { token, isAdmin = false, showModal = null, closeModal = null } = $props();
 
     /** @type {any[]} */
     let campings = $state([]);
@@ -20,8 +22,6 @@
     let listLoading = $state(false);
 
     let showPast = $state(false);
-
-    const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000/api";
 
     $effect(() => {
         fetchRaffleData(showPast);
@@ -659,7 +659,7 @@
                                 >
                                     Ver Lista de Campistas
                                 </button>
-                            {:else}
+                            {:else if isAdmin}
                                 <button
                                     onclick={() =>
                                         performCamperRaffle(
@@ -682,6 +682,10 @@
                                         Sortear Campistas
                                     {/if}
                                 </button>
+                            {:else}
+                                <div class="flex items-center justify-center px-4 py-4 rounded-2xl text-xs font-black uppercase tracking-widest bg-text-primary/5 text-text-secondary/60 border border-border-ui text-center">
+                                    Sorteio de Campistas Pendente
+                                </div>
                             {/if}
 
                             <!-- Botão Sortear Servos -->
@@ -696,7 +700,7 @@
                                 >
                                     Ver Lista de Servos
                                 </button>
-                            {:else}
+                            {:else if isAdmin}
                                 <button
                                     onclick={() =>
                                         performServantRaffle(
@@ -719,6 +723,10 @@
                                         Sortear Servos
                                     {/if}
                                 </button>
+                            {:else}
+                                <div class="flex items-center justify-center px-4 py-4 rounded-2xl text-xs font-black uppercase tracking-widest bg-text-primary/5 text-text-secondary/60 border border-border-ui text-center">
+                                    Sorteio de Servos Pendente
+                                </div>
                             {/if}
                         </div>
                     </div>

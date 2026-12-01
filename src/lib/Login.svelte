@@ -1,4 +1,5 @@
 <script>
+    import { API_URL } from "$lib/services/api.js";
     import logo from "../assets/LogoComunidadeSaoMiguel.png";
     import bgHero from "../assets/SaoMiguelArcanjo.png";
     import Modal from "./components/ui/Modal.svelte";
@@ -89,8 +90,6 @@
         if (loading) return;
         onClose();
     }
-
-    const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api";
 
     // Função que lida com o envio do formulário de login
     /** @param {Event} e */

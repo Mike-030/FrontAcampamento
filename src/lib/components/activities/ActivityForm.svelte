@@ -1,4 +1,5 @@
 <script>
+    import { API_URL } from "$lib/services/api.js";
     import { onMount } from "svelte";
     import Modal from "../ui/Modal.svelte";
 
@@ -88,8 +89,6 @@
     function closeModal() {
         modalState.isOpen = false;
     }
-
-    const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000/api";
 
     onMount(async () => {
         await fetchCategories();

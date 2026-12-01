@@ -1,0 +1,252 @@
+{
+  ".svelte-kit/generated/server/internal.js": {
+    "file": "internal.js",
+    "name": "internal",
+    "src": ".svelte-kit/generated/server/internal.js",
+    "isEntry": true,
+    "imports": [
+      "_internal.js",
+      "_internal2.js"
+    ]
+  },
+  "_Navbar.js": {
+    "file": "chunks/Navbar.js",
+    "name": "Navbar",
+    "imports": [
+      "_internal.js",
+      "_api.js",
+      "_client.js",
+      "_server.js",
+      "_theme.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Navbar.k43vQzO2.css"
+    ],
+    "assets": [
+      "_app/immutable/assets/LogoComunidadeSaoMiguel.B1VaPsXw.png"
+    ]
+  },
+  "_Navbar.k43vQzO2.css": {
+    "file": "_app/immutable/assets/Navbar.k43vQzO2.css",
+    "src": "_Navbar.k43vQzO2.css"
+  },
+  "_SaoMiguelArcanjo.js": {
+    "file": "chunks/SaoMiguelArcanjo.js",
+    "name": "SaoMiguelArcanjo",
+    "assets": [
+      "_app/immutable/assets/SaoMiguelArcanjo.Cft8XqIT.png"
+    ]
+  },
+  "_api.js": {
+    "file": "chunks/api.js",
+    "name": "api",
+    "imports": [
+      "_client.js",
+      "_server.js",
+      "_index-server.js",
+      "_theme.js"
+    ]
+  },
+  "_client.js": {
+    "file": "chunks/client.js",
+    "name": "client",
+    "imports": [
+      "_internal.js",
+      "_internal2.js",
+      "_exports.js",
+      "_shared.js",
+      "_server.js",
+      "_index-server.js"
+    ]
+  },
+  "_env.js": {
+    "file": "chunks/env.js",
+    "name": "env"
+  },
+  "_exports.js": {
+    "file": "chunks/exports.js",
+    "name": "exports"
+  },
+  "_index-server.js": {
+    "file": "chunks/index-server.js",
+    "name": "index-server",
+    "imports": [
+      "_server.js"
+    ]
+  },
+  "_internal.js": {
+    "file": "chunks/internal.js",
+    "name": "internal",
+    "imports": [
+      "_internal2.js",
+      "_server.js"
+    ]
+  },
+  "_internal2.js": {
+    "file": "chunks/internal2.js",
+    "name": "internal"
+  },
+  "_server.js": {
+    "file": "chunks/server.js",
+    "name": "server"
+  },
+  "_shared.js": {
+    "file": "chunks/shared.js",
+    "name": "shared"
+  },
+  "_theme.js": {
+    "file": "chunks/theme.js",
+    "name": "theme",
+    "imports": [
+      "_server.js",
+      "_index-server.js"
+    ]
+  },
+  "_utils.js": {
+    "file": "chunks/utils.js",
+    "name": "utils",
+    "imports": [
+      "_shared.js"
+    ]
+  },
+  "node_modules/@sveltejs/kit/src/runtime/app/server/remote/index.js": {
+    "file": "remote-entry.js",
+    "name": "remote-entry",
+    "src": "node_modules/@sveltejs/kit/src/runtime/app/server/remote/index.js",
+    "isEntry": true,
+    "imports": [
+      "_utils.js",
+      "_internal2.js",
+      "_shared.js"
+    ]
+  },
+  "node_modules/@sveltejs/kit/src/runtime/components/svelte-5/error.svelte": {
+    "file": "entries/fallbacks/error.svelte.js",
+    "name": "entries/fallbacks/error.svelte",
+    "src": "node_modules/@sveltejs/kit/src/runtime/components/svelte-5/error.svelte",
+    "isEntry": true,
+    "imports": [
+      "_internal.js",
+      "_client.js",
+      "_server.js"
+    ]
+  },
+  "node_modules/@sveltejs/kit/src/runtime/server/index.js": {
+    "file": "index.js",
+    "name": "index",
+    "src": "node_modules/@sveltejs/kit/src/runtime/server/index.js",
+    "isEntry": true,
+    "imports": [
+      "_internal.js",
+      "_env.js",
+      "_utils.js",
+      "_internal2.js",
+      "_exports.js",
+      "_shared.js",
+      "_server.js",
+      "_index-server.js"
+    ]
+  },
+  "src/assets/LogoComunidadeSaoMiguel.png": {
+    "file": "_app/immutable/assets/LogoComunidadeSaoMiguel.B1VaPsXw.png",
+    "src": "src/assets/LogoComunidadeSaoMiguel.png"
+  },
+  "src/assets/SaoMiguelArcanjo.png": {
+    "file": "_app/immutable/assets/SaoMiguelArcanjo.Cft8XqIT.png",
+    "src": "src/assets/SaoMiguelArcanjo.png"
+  },
+  "src/routes/+layout.svelte": {
+    "file": "entries/pages/_layout.svelte.js",
+    "name": "entries/pages/_layout.svelte",
+    "src": "src/routes/+layout.svelte",
+    "isEntry": true,
+    "imports": [
+      "_server.js",
+      "_theme.js"
+    ],
+    "css": [
+      "_app/immutable/assets/_layout.Cs2liCUr.css"
+    ]
+  },
+  "src/routes/+page.svelte": {
+    "file": "entries/pages/_page.svelte.js",
+    "name": "entries/pages/_page.svelte",
+    "src": "src/routes/+page.svelte",
+    "isEntry": true,
+    "imports": [
+      "_internal.js",
+      "_api.js",
+      "_client.js",
+      "_Navbar.js",
+      "_server.js",
+      "_SaoMiguelArcanjo.js"
+    ],
+    "css": [
+      "_app/immutable/assets/_page.CJPWUxgj.css"
+    ]
+  },
+  "src/routes/dashboard/+page.svelte": {
+    "file": "entries/pages/dashboard/_page.svelte.js",
+    "name": "entries/pages/dashboard/_page.svelte",
+    "src": "src/routes/dashboard/+page.svelte",
+    "isEntry": true,
+    "imports": [
+      "_internal.js",
+      "_api.js",
+      "_client.js",
+      "_Navbar.js",
+      "_server.js",
+      "_theme.js"
+    ]
+  },
+  "src/routes/login/+page.svelte": {
+    "file": "entries/pages/login/_page.svelte.js",
+    "name": "entries/pages/login/_page.svelte",
+    "src": "src/routes/login/+page.svelte",
+    "isEntry": true,
+    "imports": [
+      "_internal.js",
+      "_api.js",
+      "_client.js",
+      "_server.js"
+    ]
+  },
+  "src/routes/questionnaire/[id]/+page.svelte": {
+    "file": "entries/pages/questionnaire/_id_/_page.svelte.js",
+    "name": "entries/pages/questionnaire/_id_/_page.svelte",
+    "src": "src/routes/questionnaire/[id]/+page.svelte",
+    "isEntry": true,
+    "imports": [
+      "_internal.js",
+      "_api.js",
+      "_client.js",
+      "_Navbar.js",
+      "_server.js"
+    ]
+  },
+  "src/routes/register/+page.svelte": {
+    "file": "entries/pages/register/_page.svelte.js",
+    "name": "entries/pages/register/_page.svelte",
+    "src": "src/routes/register/+page.svelte",
+    "isEntry": true,
+    "imports": [
+      "_internal.js",
+      "_api.js",
+      "_client.js",
+      "_Navbar.js",
+      "_server.js"
+    ],
+    "css": [
+      "_app/immutable/assets/_page.DFR3c0nP.css"
+    ]
+  },
+  "virtual:__sveltekit/env": {
+    "file": "env.js",
+    "name": "env",
+    "src": "virtual:__sveltekit/env",
+    "isEntry": true,
+    "imports": [
+      "_env.js"
+    ]
+  }
+}

@@ -1,11 +1,10 @@
 <script>
+    import { API_URL } from "$lib/services/api.js";
     import { onMount } from 'svelte';
     import { goto } from '$app/navigation';
     import { page } from '$app/stores';
     import Navbar from '$lib/components/layout/Navbar.svelte';
     import Modal from '$lib/components/ui/Modal.svelte';
-
-    const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000/api";
     let token = "";
 
     let loading = true;

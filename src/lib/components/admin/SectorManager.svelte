@@ -1,4 +1,5 @@
 <script>
+    import { API_URL } from "$lib/services/api.js";
     import { onMount } from "svelte";
 
     let { token, showModal = null, closeModal = null } = $props();
@@ -8,8 +9,6 @@
     /** @type {any[]} */
     let categories = $state([]);
     let loading = $state(true);
-
-    const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000/api";
 
     // Formulário de Setor
     let sectorForm = $state({

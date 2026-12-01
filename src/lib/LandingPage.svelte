@@ -1,4 +1,5 @@
 <script>
+    import { API_URL } from "$lib/services/api.js";
     import { onMount } from "svelte";
     import { goto } from "$app/navigation";
     import { page } from "$app/stores";
@@ -12,8 +13,6 @@
     import PeriodCarouselGroup from "./components/landing/PeriodCarouselGroup.svelte";
     import ProductsCarousel from "./components/landing/ProductsCarousel.svelte";
     import WhatsAppModal from "./components/ui/WhatsAppModal.svelte";
-
-    const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api";
 
     /** @type {any[]} */
     let activities = $state([]);

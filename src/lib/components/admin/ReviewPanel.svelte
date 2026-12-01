@@ -1,9 +1,8 @@
 <script>
+    import { API_URL } from "$lib/services/api.js";
     import { onMount } from "svelte";
 
     let { token, events = [], showModal, closeModal } = $props();
-
-    const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000/api";
 
     let selectedEventId = $state("");
     let campers = $state([]);

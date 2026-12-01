@@ -1,0 +1,216 @@
+{
+  ".svelte-kit/generated/client-optimized/app.js": {
+    "file": "_app/immutable/entry/app.CNX1ocQm.js",
+    "name": "entry/app",
+    "src": ".svelte-kit/generated/client-optimized/app.js",
+    "isEntry": true,
+    "imports": [
+      "_oH3PPjcA.js",
+      "_DxLN9Q9A.js",
+      "_v_jBEYI6.js"
+    ],
+    "dynamicImports": [
+      ".svelte-kit/generated/client-optimized/nodes/0.js",
+      ".svelte-kit/generated/client-optimized/nodes/1.js",
+      ".svelte-kit/generated/client-optimized/nodes/2.js",
+      ".svelte-kit/generated/client-optimized/nodes/3.js",
+      ".svelte-kit/generated/client-optimized/nodes/4.js",
+      ".svelte-kit/generated/client-optimized/nodes/5.js",
+      ".svelte-kit/generated/client-optimized/nodes/6.js",
+      ".svelte-kit/generated/shared/error-template.js"
+    ]
+  },
+  ".svelte-kit/generated/client-optimized/nodes/0.js": {
+    "file": "_app/immutable/nodes/0.U758iwvH.js",
+    "name": "nodes/0",
+    "src": ".svelte-kit/generated/client-optimized/nodes/0.js",
+    "isEntry": true,
+    "imports": [
+      "_oH3PPjcA.js",
+      "_v_jBEYI6.js",
+      "_BlcSQ1rm.js"
+    ],
+    "css": [
+      "_app/immutable/assets/0.D8X34Con.css"
+    ]
+  },
+  ".svelte-kit/generated/client-optimized/nodes/1.js": {
+    "file": "_app/immutable/nodes/1.XrOHFOVD.js",
+    "name": "nodes/1",
+    "src": ".svelte-kit/generated/client-optimized/nodes/1.js",
+    "isEntry": true,
+    "imports": [
+      "_oH3PPjcA.js",
+      "_BVMgUcWN.js",
+      "_v_jBEYI6.js"
+    ]
+  },
+  ".svelte-kit/generated/client-optimized/nodes/2.js": {
+    "file": "_app/immutable/nodes/2.CXfIuPnL.js",
+    "name": "nodes/2",
+    "src": ".svelte-kit/generated/client-optimized/nodes/2.js",
+    "isEntry": true,
+    "imports": [
+      "_oH3PPjcA.js",
+      "_BVMgUcWN.js",
+      "_B87iYNQX.js",
+      "_DR8uTUP5.js",
+      "_v_jBEYI6.js",
+      "_CCJT6fSW.js"
+    ],
+    "css": [
+      "_app/immutable/assets/2.CJPWUxgj.css"
+    ]
+  },
+  ".svelte-kit/generated/client-optimized/nodes/3.js": {
+    "file": "_app/immutable/nodes/3.C2RFIr5i.js",
+    "name": "nodes/3",
+    "src": ".svelte-kit/generated/client-optimized/nodes/3.js",
+    "isEntry": true,
+    "imports": [
+      "_oH3PPjcA.js",
+      "_BVMgUcWN.js",
+      "_B87iYNQX.js",
+      "_DR8uTUP5.js",
+      "_v_jBEYI6.js",
+      "_BlcSQ1rm.js"
+    ]
+  },
+  ".svelte-kit/generated/client-optimized/nodes/4.js": {
+    "file": "_app/immutable/nodes/4.CTLwT_Em.js",
+    "name": "nodes/4",
+    "src": ".svelte-kit/generated/client-optimized/nodes/4.js",
+    "isEntry": true,
+    "imports": [
+      "_oH3PPjcA.js",
+      "_BVMgUcWN.js",
+      "_B87iYNQX.js",
+      "_v_jBEYI6.js"
+    ]
+  },
+  ".svelte-kit/generated/client-optimized/nodes/5.js": {
+    "file": "_app/immutable/nodes/5.CQSAb1km.js",
+    "name": "nodes/5",
+    "src": ".svelte-kit/generated/client-optimized/nodes/5.js",
+    "isEntry": true,
+    "imports": [
+      "_oH3PPjcA.js",
+      "_BVMgUcWN.js",
+      "_B87iYNQX.js",
+      "_DR8uTUP5.js",
+      "_v_jBEYI6.js"
+    ]
+  },
+  ".svelte-kit/generated/client-optimized/nodes/6.js": {
+    "file": "_app/immutable/nodes/6.DbxT6sLW.js",
+    "name": "nodes/6",
+    "src": ".svelte-kit/generated/client-optimized/nodes/6.js",
+    "isEntry": true,
+    "imports": [
+      "_oH3PPjcA.js",
+      "_BVMgUcWN.js",
+      "_B87iYNQX.js",
+      "_DR8uTUP5.js",
+      "_v_jBEYI6.js"
+    ],
+    "css": [
+      "_app/immutable/assets/6.DFR3c0nP.css"
+    ]
+  },
+  ".svelte-kit/generated/shared/error-template.js": {
+    "file": "_app/immutable/chunks/BlAwpUvp.js",
+    "name": "error-template",
+    "src": ".svelte-kit/generated/shared/error-template.js",
+    "isDynamicEntry": true
+  },
+  "_B87iYNQX.js": {
+    "file": "_app/immutable/chunks/B87iYNQX.js",
+    "name": "api",
+    "imports": [
+      "_oH3PPjcA.js",
+      "_BVMgUcWN.js",
+      "_Dt2N8YLV.js",
+      "_BlcSQ1rm.js"
+    ]
+  },
+  "_BVMgUcWN.js": {
+    "file": "_app/immutable/chunks/BVMgUcWN.js",
+    "name": "client",
+    "imports": [
+      "_oH3PPjcA.js",
+      "_Dt2N8YLV.js"
+    ]
+  },
+  "_BlcSQ1rm.js": {
+    "file": "_app/immutable/chunks/BlcSQ1rm.js",
+    "name": "theme",
+    "imports": [
+      "_oH3PPjcA.js",
+      "_Dt2N8YLV.js"
+    ]
+  },
+  "_CCJT6fSW.js": {
+    "file": "_app/immutable/chunks/CCJT6fSW.js",
+    "name": "SaoMiguelArcanjo",
+    "assets": [
+      "_app/immutable/assets/SaoMiguelArcanjo.Cft8XqIT.png"
+    ]
+  },
+  "_DR8uTUP5.js": {
+    "file": "_app/immutable/chunks/DR8uTUP5.js",
+    "name": "Navbar",
+    "imports": [
+      "_oH3PPjcA.js",
+      "_BVMgUcWN.js",
+      "_B87iYNQX.js",
+      "_v_jBEYI6.js",
+      "_BlcSQ1rm.js"
+    ],
+    "css": [
+      "_app/immutable/assets/Navbar.k43vQzO2.css"
+    ],
+    "assets": [
+      "_app/immutable/assets/LogoComunidadeSaoMiguel.B1VaPsXw.png"
+    ]
+  },
+  "_Dt2N8YLV.js": {
+    "file": "_app/immutable/chunks/Dt2N8YLV.js",
+    "name": "index-client",
+    "imports": [
+      "_oH3PPjcA.js"
+    ]
+  },
+  "_DxLN9Q9A.js": {
+    "file": "_app/immutable/chunks/DxLN9Q9A.js",
+    "name": "preload-helper"
+  },
+  "_Navbar.k43vQzO2.css": {
+    "file": "_app/immutable/assets/Navbar.k43vQzO2.css",
+    "src": "_Navbar.k43vQzO2.css"
+  },
+  "_oH3PPjcA.js": {
+    "file": "_app/immutable/chunks/oH3PPjcA.js",
+    "name": "index-client"
+  },
+  "_v_jBEYI6.js": {
+    "file": "_app/immutable/chunks/v_jBEYI6.js",
+    "name": "disclose-version"
+  },
+  "node_modules/@sveltejs/kit/src/runtime/client/entry.js": {
+    "file": "_app/immutable/entry/start.Dq-s6jWX.js",
+    "name": "entry/start",
+    "src": "node_modules/@sveltejs/kit/src/runtime/client/entry.js",
+    "isEntry": true,
+    "imports": [
+      "_BVMgUcWN.js"
+    ]
+  },
+  "src/assets/LogoComunidadeSaoMiguel.png": {
+    "file": "_app/immutable/assets/LogoComunidadeSaoMiguel.B1VaPsXw.png",
+    "src": "src/assets/LogoComunidadeSaoMiguel.png"
+  },
+  "src/assets/SaoMiguelArcanjo.png": {
+    "file": "_app/immutable/assets/SaoMiguelArcanjo.Cft8XqIT.png",
+    "src": "src/assets/SaoMiguelArcanjo.png"
+  }
+}

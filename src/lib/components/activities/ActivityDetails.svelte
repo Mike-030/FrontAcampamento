@@ -1,9 +1,7 @@
 <script>
-    let { event, onSubscribe, onBack, showModal = null } = $props();
+    import { formatCurrency } from "$lib/services/api.js";
 
-    let eventFee = $derived(
-        event.activitable?.camper_fee || event.activitable?.ticket_price || 0,
-    );
+    let { event, onSubscribe, onBack, showModal = null, isAlreadySubscribed = false } = $props();
 
     let isCamping = $derived(event.activitable_type === "App\\Models\\Camping");
 
@@ -24,6 +22,15 @@
     });
 
     let activeTab = $state("Campista");
+
+    let eventFee = $derived.by(() => {
+        if (isCamping) {
+            return activeTab === "Servo"
+                ? Number(event.activitable?.servant_fee ?? 0)
+                : Number(event.activitable?.camper_fee ?? 0);
+        }
+        return Number(event.activitable?.ticket_price ?? 0);
+    });
 
     $effect(() => {
         if (!isCamping) {
@@ -192,9 +199,7 @@
                             >Valor</span
                         >
                         <span class="text-brand font-black text-lg md:text-xl"
-                            >{eventFee > 0
-                                ? `R$ ${parseFloat(eventFee).toFixed(2).replace(".", ", ")}`
-                                : "Gratuito"}</span
+                            >{formatCurrency(eventFee)}</span
                         >
                     </li>
                     {#if isCamping && event.activitable}
@@ -398,10 +403,16 @@
 
                 <button
                     onclick={handleSubscribeClick}
-                    disabled={(activeTab === 'Servo' && !isServoOpen) || (activeTab === 'Campista' && !isCamperOpen)}
-                    class="w-full md:w-auto px-10 py-5 bg-brand text-white rounded-2xl font-black uppercase tracking-widest hover:-translate-y-1 hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:brightness-100"
+                    disabled={isAlreadySubscribed || Boolean(event.deleted_at) || (activeTab === 'Servo' && !isServoOpen) || (activeTab === 'Campista' && !isCamperOpen)}
+                    class="w-full md:w-auto px-10 py-5 bg-brand text-white rounded-2xl font-black uppercase tracking-widest hover:-translate-y-1 hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:brightness-100 cursor-pointer"
                 >
-                    Se Inscrever
+                    {#if isAlreadySubscribed}
+                        Você já está inscrito
+                    {:else if event.deleted_at}
+                        Atividade Desabilitada
+                    {:else}
+                        Se Inscrever
+                    {/if}
                 </button>
             </div>
         </div>

@@ -1,10 +1,14 @@
 <script>
+    import { formatCurrency } from "$lib/services/api.js";
+
     let {
         events = [],
         isAdmin = false,
         fetchEvents,
         openEventForm,
         openEventDetails,
+        onRestoreEvent = null,
+        subscribedActivityIds = [],
         currentPage = 1,
         totalPages = 1,
         showDisabledEvents = $bindable(false),
@@ -200,13 +204,22 @@
                     >
                         {event.name || "Atividade"}
                     </h3>
-                    {#if event.deleted_at}
-                        <span
-                            class="px-3 py-1 rounded-full bg-red-500/15 border border-red-500/30 text-red-500 text-[10px] font-black uppercase tracking-wider flex-shrink-0"
-                        >
-                            Desabilitada
-                        </span>
-                    {/if}
+                    <div class="flex items-center gap-1.5 flex-shrink-0">
+                        {#if subscribedActivityIds.includes(event.id)}
+                            <span
+                                class="px-3 py-1 rounded-full bg-green-500/15 border border-green-500/30 text-green-600 text-[10px] font-black uppercase tracking-wider"
+                            >
+                                Já Inscrito
+                            </span>
+                        {/if}
+                        {#if event.deleted_at}
+                            <span
+                                class="px-3 py-1 rounded-full bg-red-500/15 border border-red-500/30 text-red-500 text-[10px] font-black uppercase tracking-wider"
+                            >
+                                Desabilitada
+                            </span>
+                        {/if}
+                    </div>
                 </div>
                 {#if event.category}
                     <p class="text-xs text-text-secondary font-bold mb-3">
@@ -318,12 +331,10 @@
                                 /></svg
                             >
                             <span class="text-xs text-brand font-bold">
-                                R$ {parseFloat(
+                                {formatCurrency(
                                     event.activitable.camper_fee ||
                                         event.activitable.ticket_price,
-                                )
-                                    .toFixed(2)
-                                    .replace(".", ", ")}
+                                )}
                             </span>
                         </div>
                     {:else}
@@ -357,9 +368,17 @@
                         >Campanha {event.year || new Date().getFullYear()}</span
                     >
                     <div class="flex gap-2">
+                        {#if isAdmin && event.deleted_at && onRestoreEvent}
+                            <button
+                                onclick={() => onRestoreEvent(event)}
+                                class="px-5 py-2 bg-green-600 text-white rounded-full text-[10px] font-bold hover:brightness-110 transition-all cursor-pointer"
+                            >
+                                Reativar
+                            </button>
+                        {/if}
                         <button
                             onclick={() => openEventDetails(event)}
-                            class="px-5 py-2 bg-text-primary text-bg-primary rounded-full text-[10px] font-bold hover:bg-brand hover:text-white transition-all"
+                            class="px-5 py-2 bg-text-primary text-bg-primary rounded-full text-[10px] font-bold hover:bg-brand hover:text-white transition-all cursor-pointer"
                         >
                             Ver Detalhes
                         </button>

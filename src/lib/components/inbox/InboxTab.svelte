@@ -1,10 +1,9 @@
 <script>
+    import { API_URL } from "$lib/services/api.js";
     import { onMount } from "svelte";
     import { token as auth_token } from "$lib/stores/auth.js";
 
     let { selectedMessage = $bindable(null), onCoupleInviteAccepted = null, showModal = null, closeModal = null, onPaySubscription = null } = $props();
-
-    const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000/api";
 
     let messages = $state([]);
     let loading = $state(false);

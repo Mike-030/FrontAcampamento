@@ -1,4 +1,5 @@
 <script>
+    import { API_URL } from "$lib/services/api.js";
     // Imagens utilizadas
     import logo from "../assets/LogoComunidadeSaoMiguel.png";
     import bgHero from "../assets/SaoMiguelArcanjo.png";
@@ -94,10 +95,7 @@
         if (selectedDay > daysInMonth) {
             selectedDay = daysInMonth;
         }
-    });
-
-    const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api";
-
+    });
     // Funções para aplicar máscaras nos inputs
     /** @param {string} val */
     function applyCpfMask(val) {

@@ -18,7 +18,9 @@
     import ProductManager from "./components/admin/ProductManager.svelte";
 
     import { onMount } from "svelte";
+    import { browser } from "$app/environment";
     import { token as auth_token, user as auth_user, setLogout, updateUser } from '$lib/stores/auth.js';
+    import { API_URL, apiFetch, formatCurrency } from '$lib/services/api.js';
     import { goto } from '$app/navigation';
     import { page } from '$app/stores';
 
@@ -42,16 +44,27 @@
     let userData = $state( // Dados do usuário logado
         $auth_user || {}
     );
-    // Verificação de privilégios de administrador
+    // Verificação de privilégios de administrador e conselheiro
     let isAdmin = $derived(
         userData.is_admin === true ||
             userData.role === "admin",
+    );
+    let isCounselor = $derived(userData.is_counselor === true);
+    let isStaff = $derived(isAdmin || isCounselor);
+
+    let subscribedActivityIds = $derived(
+        subscriptions
+            .filter((s) => !s.is_quitter)
+            .map((s) => s.activity_id || s.event?.id)
+            .filter(Boolean),
     );
 
     let showPaymentModal = $state(false);
     let isProcessingPayment = $state(false);
     let paymentFee = $state(0);
+    let paymentLink = $state("");
     let createdSubscriptionId = $state(null);
+    let urlSyncReady = $state(false);
 
     // Estado do Modal global para confirmações e alertas
     /** @type {{ isOpen: boolean, type: string, message: string, onConfirm: (() => void) | null }} */
@@ -75,23 +88,22 @@
         modalState.isOpen = false;
     }
 
-    const API_URL = import.meta.env.VITE_API_URL;
     const token = $derived($auth_token);
 
     // Fallback para imagem caso o usuário não tenha uma
     let defaultAvatar = $derived(
        "https://ui-avatars.com/api/?name=" +
-            (userData.name || "User") +
+            encodeURIComponent(userData.name || "User") +
            "&background=DE6E27&color=fff",
     );
 
+    const allowedUserTabs = ["events", "inbox", "profile", "subscriptions"];
+    const allowedStaffTabs = ["counselor_review", "users", "manage_activities", "raffle"];
+    const allowedAdminOnlyTabs = ["event_form", "questions_admin", "sectors", "products"];
+
     onMount(() => {
         const requestedTab = $page.url.searchParams.get("tab");
-        const fromRoute = $page.url.searchParams.get("from ");
-        const allowedUserTabs = ["events", "inbox", "profile", "subscriptions"];
-        const allowedAdminTabs = [
-           "users", "event_form", "manage_activities", "questions_admin", "sectors", "raffle", "products",
-        ];
+        const fromRoute = $page.url.searchParams.get("from");
 
         if (fromRoute && fromRoute.startsWith("/")) {
             previousRoute = fromRoute;
@@ -102,11 +114,45 @@
                 openEventForm();
             } else if (
                 allowedUserTabs.includes(requestedTab) ||
-                (isAdmin && allowedAdminTabs.includes(requestedTab))
+                (isStaff && allowedStaffTabs.includes(requestedTab)) ||
+                (isAdmin && allowedAdminOnlyTabs.includes(requestedTab))
             ) {
                 activeTab = requestedTab;
             }
-            goto("/dashboard", { replaceState: true });
+        }
+
+        urlSyncReady = true;
+
+        // Pré-carrega inscrições do usuário para marcar badges "Já Inscrito" na lista de atividades
+        if (userData?.id && token) {
+            fetchSubscriptions(true);
+        }
+    });
+
+    // Mantém a aba ativa sincronizada com a query string da URL (preserva tela ao recarregar)
+    $effect(() => {
+        if (!browser || !urlSyncReady) return;
+        const persistableTabs = [
+            ...allowedUserTabs,
+            ...allowedStaffTabs,
+            ...allowedAdminOnlyTabs,
+        ];
+        if (!persistableTabs.includes(activeTab)) return;
+
+        const currentUrl = new URL(window.location.href);
+        if (activeTab === "events") {
+            currentUrl.searchParams.delete("tab");
+        } else {
+            currentUrl.searchParams.set("tab", activeTab);
+        }
+        if (activeTab !== "profile") {
+            currentUrl.searchParams.delete("from");
+        }
+
+        const nextHref = `${currentUrl.pathname}${currentUrl.search}`;
+        const prevHref = `${window.location.pathname}${window.location.search}`;
+        if (nextHref !== prevHref) {
+            window.history.replaceState(window.history.state, "", nextHref);
         }
     });
 
@@ -132,10 +178,12 @@
     $effect(() => {
         if (activeTab === "events") {
             fetchEvents(1, "", isAdmin && showDisabledEvents);
-        } else if (activeTab === "manage_activities" && isAdmin) {
+        } else if (activeTab === "manage_activities" && isStaff) {
             if (showDisabledEvents) {
                 showDisabledEvents = false;
             }
+            fetchEvents(1, "", false);
+        } else if (activeTab === "counselor_review" && isStaff) {
             fetchEvents(1, "", false);
         } else if (activeTab === "subscriptions") {
             fetchSubscriptions();
@@ -199,21 +247,16 @@
     async function fetchEvents(page = 1, searchQuery = "", onlyTrashed = false) {
         try {
             loading = true;
-            let endpoint = isAdmin
-                ? `${API_URL}/v1/activities?page=${page}`
-                : `${API_URL}/v1/activities?available=true&page=${page}`;
+            let endpoint = isStaff
+                ? `/v1/activities?page=${page}`
+                : `/v1/activities?available=true&page=${page}`;
             if (isAdmin && onlyTrashed) {
                 endpoint += `&only_trashed=true`;
             }
             if (searchQuery.trim()) {
                 endpoint += `&search=${encodeURIComponent(searchQuery.trim())}`;
             }
-            const response = await fetch(endpoint, {
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                    Accept: "application/json",
-                },
-            });
+            const response = await apiFetch(endpoint);
             const data = await response.json();
             if (response.ok) {
                 events = data.data || [];
@@ -236,22 +279,16 @@
         }
     }
 
-    async function fetchSubscriptions() {
+    async function fetchSubscriptions(silent = false) {
         try {
-            loading = true;
-            const response = await fetch(
-                `${API_URL}/v1/subscriptions?user_id=${userData.id}`,
-                {
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                        Accept: "application/json",
-                    },
-                },
+            if (!silent) loading = true;
+            const response = await apiFetch(
+                `/v1/subscriptions?user_id=${userData.id}`,
             );
             const data = await response.json();
             if (response.ok) {
                 subscriptions = data.data || [];
-            } else {
+            } else if (!silent) {
                 showModal(
                     "error",
                     data.message || "Erro ao buscar suas inscrições.",
@@ -259,13 +296,43 @@
             }
         } catch (err) {
             console.error("Erro ao buscar inscrições: ", err);
-            showModal(
-                "error",
-                "Não foi possível conectar com o servidor para carregar suas inscrições.",
-            );
+            if (!silent) {
+                showModal(
+                    "error",
+                    "Não foi possível conectar com o servidor para carregar suas inscrições.",
+                );
+            }
         } finally {
-            loading = false;
+            if (!silent) loading = false;
         }
+    }
+
+    /**
+     * Resolve taxa e link externo de pagamento conforme tipo de atividade e inscrição
+     * @param {any} activity
+     * @param {string} subscriptionType
+     */
+    function resolvePaymentDetails(activity, subscriptionType = "Campista") {
+        const isCampingActivity = activity?.activitable_type === "App\\Models\\Camping";
+        if (isCampingActivity) {
+            const isServant = subscriptionType === "Servo";
+            return {
+                fee: Number(
+                    isServant
+                        ? (activity?.activitable?.servant_fee ?? 0)
+                        : (activity?.activitable?.camper_fee ?? 0),
+                ),
+                link: String(
+                    isServant
+                        ? (activity?.activitable?.servant_payment_link || "")
+                        : (activity?.activitable?.camper_payment_link || ""),
+                ).trim(),
+            };
+        }
+        return {
+            fee: Number(activity?.activitable?.ticket_price ?? 0),
+            link: String(activity?.activitable?.payment_link || "").trim(),
+        };
     }
 
     /** 
@@ -331,10 +398,17 @@
 
             if (response.ok) {
                 const responseData = await response.json();
-                if (eventFee > 0) {
-                    paymentFee = eventFee;
-                    createdSubscriptionId = responseData.data?.id;
+                const createdSub = responseData.data;
+                const activityRef = createdSub?.event || selectedEvent;
+                const paymentInfo = resolvePaymentDetails(activityRef, type);
+                const resolvedFee = paymentInfo.fee || eventFee;
+
+                if (resolvedFee > 0) {
+                    paymentFee = resolvedFee;
+                    paymentLink = paymentInfo.link;
+                    createdSubscriptionId = createdSub?.id;
                     showPaymentModal = true;
+                    fetchSubscriptions(true);
                 } else {
                     showModal("success", "Inscrição realizada com sucesso!");
                     activeTab = "subscriptions";
@@ -418,17 +492,128 @@
         );
     }
 
+    /** @param {number | string} subscriptionId */
+    function requestQuitSubscription(subscriptionId) {
+        showModal(
+            "confirm",
+            "Tem certeza que deseja desistir da sua vaga? Sua vaga será automaticamente repassada ao próximo remanescente da fila.",
+            () => {
+                closeModal();
+                performQuitSubscription(subscriptionId);
+            },
+        );
+    }
+
+    /** @param {number | string} subscriptionId */
+    async function performQuitSubscription(subscriptionId) {
+        try {
+            const response = await apiFetch(`/v1/subscriptions/${subscriptionId}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ is_quitter: true }),
+            });
+
+            if (response.ok) {
+                showModal("success", "Desistência registrada com sucesso. Caso haja remanescente na fila, ele foi convocado automaticamente.");
+                fetchSubscriptions();
+            } else {
+                const errorData = await response.json().catch(() => ({}));
+                showModal(
+                    "error",
+                    errorData.message || "Erro ao registrar desistência da inscrição.",
+                );
+            }
+        } catch (err) {
+            console.error("Erro ao registrar desistência: ", err);
+            showModal("error", "Não foi possível conectar com o servidor.");
+        }
+    }
+
+    /**
+     * Envia foto obrigatória vinculada a uma inscrição de acampamento
+     * @param {number | string} subscriptionId
+     * @param {File} file
+     */
+    async function uploadSubscriptionPhoto(subscriptionId, file) {
+        if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+            showModal("error", "Formato de imagem inválido. Utilize JPG, PNG ou WEBP.");
+            return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+            showModal("error", "A imagem deve ter no máximo 5 MB.");
+            return;
+        }
+
+        try {
+            const formData = new FormData();
+            formData.append("photo", file);
+
+            const response = await apiFetch(`/v1/subscriptions/${subscriptionId}/photo`, {
+                method: "POST",
+                body: formData,
+            });
+
+            const data = await response.json().catch(() => ({}));
+            if (response.ok) {
+                const updatedPhoto = data.data?.user?.photo;
+                if (updatedPhoto) {
+                    userData = { ...userData, photo: updatedPhoto };
+                    updateUser(userData);
+                }
+                showModal("success", "Foto enviada com sucesso! As próximas etapas da sua inscrição foram liberadas.");
+                await fetchSubscriptions();
+            } else {
+                const firstErr = data.errors ? Object.values(data.errors)[0]?.[0] : null;
+                showModal("error", firstErr || data.message || "Erro ao enviar a foto da inscrição.");
+            }
+        } catch (err) {
+            console.error("Erro ao enviar foto da inscrição: ", err);
+            showModal("error", "Erro de conexão ao enviar a foto.");
+        }
+    }
+
+    /** @param {any} event */
+    function requestRestoreEvent(event) {
+        showModal(
+            "confirm",
+            `Deseja reativar a atividade "${event.name}"? Ela voltará a ficar disponível no sistema.`,
+            () => {
+                closeModal();
+                performRestoreEvent(event.id);
+            },
+        );
+    }
+
+    /** @param {number | string} eventId */
+    async function performRestoreEvent(eventId) {
+        try {
+            loading = true;
+            const response = await apiFetch(`/v1/activities/${eventId}/restore`, {
+                method: "POST",
+            });
+
+            if (response.ok) {
+                showModal("success", "Atividade reativada com sucesso!", () => {
+                    fetchEvents(1, "", isAdmin && showDisabledEvents);
+                });
+            } else {
+                const errData = await response.json().catch(() => ({}));
+                showModal("error", errData.message || "Erro ao reativar a atividade.");
+            }
+        } catch (err) {
+            console.error("Erro ao reativar atividade: ", err);
+            showModal("error", "Não foi possível conectar com o servidor.");
+        } finally {
+            loading = false;
+        }
+    }
+
     async function simulatePayment() {
         isProcessingPayment = true;
         try {
             if (createdSubscriptionId) {
-                const res = await fetch(`${API_URL}/v1/subscriptions/${createdSubscriptionId}`, {
-                    method: "PUT",
-                    headers: {
-                        Authorization: `Bearer ${token}`, "Content-Type" : "application/json",
-                        Accept: "application/json",
-                    },
-                    body: JSON.stringify({ paid_the_fee: true })
+                const res = await apiFetch(`/v1/subscriptions/${createdSubscriptionId}/pay`, {
+                    method: "POST",
                 });
 
                 if (!res.ok) {
@@ -452,42 +637,33 @@
             );
             return;
         }
-        
+
         setTimeout(() => {
             isProcessingPayment = false;
             showPaymentModal = false;
-            showModal("success", "Pagamento confirmado e inscrição realizada com sucesso!");
+            paymentLink = "";
+            showModal("success", "Pagamento confirmado e inscrição atualizada com sucesso!");
             activeTab = "subscriptions";
             fetchSubscriptions();
-        }, 1500);
+        }, 1200);
     }
 
     async function handlePaySubscription(subscriptionId) {
-        const sub = subscriptions.find(s => s.id === subscriptionId);
+        let sub = subscriptions.find((s) => s.id === subscriptionId);
+        if (!sub) {
+            await fetchSubscriptions();
+            sub = subscriptions.find((s) => s.id === subscriptionId);
+        }
         if (sub) {
             const activity = sub.event || sub.activity;
-            const fee = activity?.activitable?.camper_fee || activity?.activitable?.ticket_price || 0;
+            const { fee, link } = resolvePaymentDetails(activity, sub.subscription_type);
             if (fee > 0 && !sub.is_fee_paid && !sub.paid_the_fee) {
                 paymentFee = fee;
+                paymentLink = link;
                 createdSubscriptionId = sub.id;
                 showPaymentModal = true;
             } else {
                 showModal("info", "Esta inscrição já está paga ou é gratuita.");
-            }
-        } else {
-            // Fetch again if not loaded
-            await fetchSubscriptions();
-            const refetchedSub = subscriptions.find(s => s.id === subscriptionId);
-            if (refetchedSub) {
-                const activity = refetchedSub.event || refetchedSub.activity;
-                const fee = activity?.activitable?.camper_fee || activity?.activitable?.ticket_price || 0;
-                if (fee > 0 && !refetchedSub.is_fee_paid && !refetchedSub.paid_the_fee) {
-                    paymentFee = fee;
-                    createdSubscriptionId = refetchedSub.id;
-                    showPaymentModal = true;
-                } else {
-                    showModal("info", "Esta inscrição já está paga ou é gratuita.");
-                }
             }
         }
     }
@@ -572,6 +748,9 @@
                 email: userData.email,
                 phone: userData.phone
                     ? String(userData.phone).replace(/\D/g, "")
+                    : undefined,
+                marital_status_id: userData.marital_status_id
+                    ? Number(userData.marital_status_id)
                     : undefined,
             };
 
@@ -699,6 +878,8 @@
                 {events}
                 {isAdmin}
                 {fetchEvents}
+                {subscribedActivityIds}
+                onRestoreEvent={isAdmin ? requestRestoreEvent : null}
                 bind:showDisabledEvents
                 currentPage={eventsCurrentPage}
                 totalPages={eventsTotalPages}
@@ -712,9 +893,10 @@
                 {showModal}
                 {closeModal}
                 onCoupleInviteAccepted={(preReg) => {
-                    const fee = preReg.activity?.activitable?.camper_fee || preReg.activity?.activitable?.ticket_price || 0;
+                    const { fee, link } = resolvePaymentDetails(preReg.activity, preReg.subscription_type || "Campista");
                     if (fee > 0) {
                         paymentFee = fee;
+                        paymentLink = link;
                         createdSubscriptionId = preReg.id;
                         showPaymentModal = true;
                     } else {
@@ -731,15 +913,17 @@
                 {subscriptions}
                 onGoToEvents={() => (activeTab = "events")}
                 {requestCancelSubscription}
+                {requestQuitSubscription}
+                onUploadSubscriptionPhoto={uploadSubscriptionPhoto}
                 onOpenQuestionnaire={(id) => {
                     selectedSubscriptionId = id;
                     activeTab = "questionnaire";
                 }}
                 onPaySubscription={handlePaySubscription}
             />
-        {:else if activeTab === "users"}
-            <!-- Componente: Lista de Usuários (Admin) -->
-            <UsersList {token} />
+        {:else if activeTab === "users" && isStaff}
+            <!-- Componente: Lista de Usuários (Admin e Conselheiro) -->
+            <UsersList {token} {isAdmin} />
         {:else if activeTab === "profile"}
             <!-- Componente: Formulário de Perfil -->
             <ProfileForm
@@ -749,16 +933,21 @@
                 {showModal}
                 {closeModal}
                 onBack={handleReturnFromProfile}
+                onPhotoUpdated={(updatedUser) => {
+                    userData = { ...userData, ...updatedUser };
+                    updateUser(userData);
+                }}
             />
         {:else if activeTab === "event_details" && selectedEvent}
             <!-- Componente: Detalhes do Evento para inscrição -->
             <ActivityDetails
                 event={selectedEvent}
+                isAlreadySubscribed={subscribedActivityIds.includes(selectedEvent.id)}
                 onSubscribe={requestSubscription}
                 onBack={() => (activeTab = "events")}
                 {showModal}
             />
-        {:else if activeTab === "event_form"}
+        {:else if activeTab === "event_form" && isAdmin}
             <!-- Componente: Formulário de Criação/Edição de Evento (Admin) -->
             <ActivityForm
                 event={selectedEvent}
@@ -772,12 +961,13 @@
                     });
                 }}
             />
-        {:else if activeTab === "manage_activities" && isAdmin}
-            <!-- Componente: Gerenciamento de Atividades (Admin) -->
+        {:else if activeTab === "manage_activities" && isStaff}
+            <!-- Componente: Gerenciamento de Atividades (Admin e Conselheiro) -->
             <ManageActivities
                 {token}
                 {events}
                 {fetchEvents}
+                {isAdmin}
                 currentPage={eventsCurrentPage}
                 totalPages={eventsTotalPages}
                 requestDeleteEvent={requestDeleteEvent}
@@ -786,9 +976,9 @@
                     activeTab = "event_form";
                 }}
             />
-        {:else if activeTab === "raffle" && isAdmin}
-            <!-- Componente: Painel de Sorteio (Admin) -->
-            <RafflePanel {token} {showModal} {closeModal} />
+        {:else if activeTab === "raffle" && isStaff}
+            <!-- Componente: Painel de Sorteio (Admin e Conselheiro) -->
+            <RafflePanel {token} {isAdmin} {showModal} {closeModal} />
         {:else if activeTab === "sectors" && isAdmin}
             <!-- Componente: Gerenciamento de Setores (Admin) -->
             <SectorManager {token} {showModal} {closeModal} />
@@ -797,7 +987,7 @@
             <ProductManager {token} {showModal} {closeModal} />
         {:else if activeTab === "questions_admin" && isAdmin}
             <QuestionManager {token} {showModal} {closeModal} />
-        {:else if activeTab === "counselor_review" && isAdmin}
+        {:else if activeTab === "counselor_review" && isStaff}
             <ReviewPanel {token} {events} {showModal} {closeModal} />
         {:else if activeTab === "questionnaire" && selectedSubscriptionId}
             <QuestionnaireForm
@@ -821,7 +1011,7 @@
             <div class="bg-bg-primary border border-border-ui w-full max-w-md rounded-[3rem] p-8 shadow-2xl relative overflow-hidden">
                 <h3 class="text-2xl font-black mb-6 text-center">Pagamento da Inscrição</h3>
                 <p class="text-text-secondary text-center text-sm font-bold uppercase tracking-wider mb-8">
-                    Valor: <span class="text-brand">R$ {parseFloat(paymentFee).toFixed(2).replace(".", ", ")}</span>
+                    Valor: <span class="text-brand">{formatCurrency(paymentFee)}</span>
                 </p>
 
                 <div class="flex flex-col gap-4">
@@ -831,27 +1021,38 @@
                             <p class="text-sm font-bold text-text-secondary uppercase tracking-widest animate-pulse">Processando Pagamento...</p>
                         </div>
                     {:else}
-                        <div class="bg-bg-secondary p-6 rounded-3xl border border-border-ui text-center mb-4">
+                        <div class="bg-bg-secondary p-6 rounded-3xl border border-border-ui text-center mb-2">
                             <p class="text-xs text-text-secondary mb-2">Simulação de Pagamento via PIX</p>
                             <div class="w-48 h-48 bg-white mx-auto border-4 border-border-ui rounded-xl mb-4 flex items-center justify-center">
                                 <span class="text-border-ui font-black uppercase tracking-widest text-xs">QR CODE</span>
                             </div>
+                            {#if paymentLink && /^https?:\/\//i.test(paymentLink)}
+                                <a
+                                    href={paymentLink}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-bg-primary border border-brand text-brand text-xs font-black uppercase tracking-wider hover:bg-brand hover:text-white transition-all"
+                                >
+                                    Abrir Link Externo de Pagamento
+                                </a>
+                            {/if}
                         </div>
 
                         <button
                             onclick={simulatePayment}
-                            class="w-full px-6 py-4 bg-brand text-white font-black uppercase tracking-widest rounded-2xl hover:brightness-110 active:scale-95 transition-all"
+                            class="w-full px-6 py-4 bg-brand text-white font-black uppercase tracking-widest rounded-2xl hover:brightness-110 active:scale-95 transition-all cursor-pointer"
                         >
                             Simular Pagamento
                         </button>
                         <button
                             onclick={() => {
                                 showPaymentModal = false;
+                                paymentLink = "";
                                 showModal("success", "Sua inscrição foi reservada! Você pode realizar o pagamento depois pela aba de inscrições.");
                                 activeTab = "subscriptions";
                                 fetchSubscriptions();
                             }}
-                            class="w-full px-6 py-4 bg-bg-secondary text-text-primary font-black uppercase tracking-widest rounded-2xl hover:bg-border-ui transition-all"
+                            class="w-full px-6 py-4 bg-bg-secondary text-text-primary font-black uppercase tracking-widest rounded-2xl hover:bg-border-ui transition-all cursor-pointer"
                         >
                             Pagar Depois
                         </button>

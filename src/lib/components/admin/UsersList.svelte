@@ -2,10 +2,10 @@
     import { onMount } from "svelte";
     import Modal from "../ui/Modal.svelte";
     import { user as authUser, updateUser } from "$lib/stores/auth.js";
+    import { API_URL } from "$lib/services/api.js";
 
-    let { token } = $props();
-
-    const API_URL = import.meta.env.VITE_API_URL;
+    let { token, isAdmin = false } = $props();
+    let canManageRoles = $derived(isAdmin || $authUser?.is_admin === true);
 
     let users = $state([]);
     let loadingUsers = $state(true);
@@ -478,44 +478,46 @@
                                             class="px-6 py-4"
                                         >
                                             <div class="flex flex-wrap justify-end gap-2">
-                                                <button
-                                                    type="button"
-                                                    disabled={updatingRoleUserId === user.id || (user.is_admin && $authUser?.id === user.id)}
-                                                    onclick={() =>
-                                                        requestToggleRole(
-                                                            user,
-                                                            "is_admin",
-                                                        )}
-                                                    class="px-3.5 py-2 rounded-full text-[10px] font-bold transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed {user.is_admin
-                                                        ? 'bg-red-500/10 text-red-500 border border-red-500/25 hover:bg-red-500 hover:text-white'
-                                                        : 'bg-brand/10 text-brand border border-brand/30 hover:bg-brand hover:text-white'}"
-                                                    title={user.is_admin
-                                                        ? "Remover cargo de Administrador"
-                                                        : "Promover a Administrador"}
-                                                >
-                                                    {user.is_admin
-                                                        ? "Remover Admin"
-                                                        : "Promover Admin"}
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    disabled={updatingRoleUserId === user.id}
-                                                    onclick={() =>
-                                                        requestToggleRole(
-                                                            user,
-                                                            "is_counselor",
-                                                        )}
-                                                    class="px-3.5 py-2 rounded-full text-[10px] font-bold transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed {user.is_counselor
-                                                        ? 'bg-red-500/10 text-red-500 border border-red-500/25 hover:bg-red-500 hover:text-white'
-                                                        : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-600 hover:text-white'}"
-                                                    title={user.is_counselor
-                                                        ? "Remover cargo de Conselheiro"
-                                                        : "Promover a Conselheiro"}
-                                                >
-                                                    {user.is_counselor
-                                                        ? "Remover Conselheiro"
-                                                        : "Promover Conselheiro"}
-                                                </button>
+                                                {#if canManageRoles}
+                                                    <button
+                                                        type="button"
+                                                        disabled={updatingRoleUserId === user.id || (user.is_admin && $authUser?.id === user.id)}
+                                                        onclick={() =>
+                                                            requestToggleRole(
+                                                                user,
+                                                                "is_admin",
+                                                            )}
+                                                        class="px-3.5 py-2 rounded-full text-[10px] font-bold transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed {user.is_admin
+                                                            ? 'bg-red-500/10 text-red-500 border border-red-500/25 hover:bg-red-500 hover:text-white'
+                                                            : 'bg-brand/10 text-brand border border-brand/30 hover:bg-brand hover:text-white'}"
+                                                        title={user.is_admin
+                                                            ? "Remover cargo de Administrador"
+                                                            : "Promover a Administrador"}
+                                                    >
+                                                        {user.is_admin
+                                                            ? "Remover Admin"
+                                                            : "Promover Admin"}
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        disabled={updatingRoleUserId === user.id}
+                                                        onclick={() =>
+                                                            requestToggleRole(
+                                                                user,
+                                                                "is_counselor",
+                                                            )}
+                                                        class="px-3.5 py-2 rounded-full text-[10px] font-bold transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed {user.is_counselor
+                                                            ? 'bg-red-500/10 text-red-500 border border-red-500/25 hover:bg-red-500 hover:text-white'
+                                                            : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-600 hover:text-white'}"
+                                                        title={user.is_counselor
+                                                            ? "Remover cargo de Conselheiro"
+                                                            : "Promover a Conselheiro"}
+                                                    >
+                                                        {user.is_counselor
+                                                            ? "Remover Conselheiro"
+                                                            : "Promover Conselheiro"}
+                                                    </button>
+                                                {/if}
                                                 <button
                                                     type="button"
                                                     onclick={() =>
@@ -714,35 +716,37 @@
                         Ver Documento
                     </button>
 
-                    <button
-                        type="button"
-                        disabled={updatingRoleUserId === selectedUser.id || (selectedUser.is_admin && $authUser?.id === selectedUser.id)}
-                        onclick={() =>
-                            requestToggleRole(selectedUser, "is_admin")}
-                        class="px-6 py-3 font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed {selectedUser.is_admin
-                            ? 'bg-red-500/10 text-red-500 border border-red-500/25 hover:bg-red-500 hover:text-white'
-                            : 'bg-brand/10 text-brand border border-brand/30 hover:bg-brand hover:text-white'}"
-                    >
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                        {selectedUser.is_admin
-                            ? "Remover Admin"
-                            : "Promover Admin"}
-                    </button>
+                    {#if canManageRoles}
+                        <button
+                            type="button"
+                            disabled={updatingRoleUserId === selectedUser.id || (selectedUser.is_admin && $authUser?.id === selectedUser.id)}
+                            onclick={() =>
+                                requestToggleRole(selectedUser, "is_admin")}
+                            class="px-6 py-3 font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed {selectedUser.is_admin
+                                ? 'bg-red-500/10 text-red-500 border border-red-500/25 hover:bg-red-500 hover:text-white'
+                                : 'bg-brand/10 text-brand border border-brand/30 hover:bg-brand hover:text-white'}"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                            {selectedUser.is_admin
+                                ? "Remover Admin"
+                                : "Promover Admin"}
+                        </button>
 
-                    <button
-                        type="button"
-                        disabled={updatingRoleUserId === selectedUser.id}
-                        onclick={() =>
-                            requestToggleRole(selectedUser, "is_counselor")}
-                        class="px-6 py-3 font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed {selectedUser.is_counselor
-                            ? 'bg-red-500/10 text-red-500 border border-red-500/25 hover:bg-red-500 hover:text-white'
-                            : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-600 hover:text-white'}"
-                    >
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>
-                        {selectedUser.is_counselor
-                            ? "Remover Conselheiro"
-                            : "Promover Conselheiro"}
-                    </button>
+                        <button
+                            type="button"
+                            disabled={updatingRoleUserId === selectedUser.id}
+                            onclick={() =>
+                                requestToggleRole(selectedUser, "is_counselor")}
+                            class="px-6 py-3 font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed {selectedUser.is_counselor
+                                ? 'bg-red-500/10 text-red-500 border border-red-500/25 hover:bg-red-500 hover:text-white'
+                                : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-600 hover:text-white'}"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/></svg>
+                            {selectedUser.is_counselor
+                                ? "Remover Conselheiro"
+                                : "Promover Conselheiro"}
+                        </button>
+                    {/if}
                 </div>
             </div>
 

@@ -1,8 +1,7 @@
 import { get, writable } from 'svelte/store';
 import { browser } from '$app/environment';
 import { applyTheme, registerThemePersister } from './theme.js';
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api';
+import { API_URL } from '$lib/services/api.js';
 
 const initialToken = browser ? (localStorage.getItem('auth_token') || sessionStorage.getItem('auth_token')) : null;
 const initialUserString = browser ? (localStorage.getItem('user_data') || sessionStorage.getItem('user_data')) : null;

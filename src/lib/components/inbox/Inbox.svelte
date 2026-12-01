@@ -1,4 +1,5 @@
 <script>
+    import { API_URL } from "$lib/services/api.js";
     import { onMount } from "svelte";
     import { token as auth_token } from "$lib/stores/auth.js";
     import Modal from "../ui/Modal.svelte";
@@ -8,8 +9,6 @@
         onOpenMessage = null,
         onViewAll = null,
     } = $props();
-
-    const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000/api";
 
     /** @type {any[]} */
     let messages = $state([]);

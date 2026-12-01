@@ -3,6 +3,7 @@
     import { page } from "$app/stores";
     import { token, user, setLogout } from "$lib/stores/auth.js";
     import { isDarkMode, toggleTheme } from "$lib/stores/theme.js";
+    import { resolveMediaUrl } from "$lib/services/api.js";
 
     import logo from "../../../assets/LogoComunidadeSaoMiguel.png";
     import Inbox from "../inbox/Inbox.svelte";
@@ -58,6 +59,8 @@
     let isAdmin = $derived(
         userData.is_admin === true || userData.role === "admin",
     );
+    let isCounselor = $derived(userData.is_counselor === true);
+    let isStaff = $derived(isAdmin || isCounselor);
     let currentPath = $derived($page.url.pathname);
     let isLandingPage = $derived(currentPath === "/");
     let isDashboardPage = $derived(currentPath.startsWith("/dashboard"));
@@ -68,11 +71,11 @@
             "&background=C4982A&color=fff",
     );
 
-    let avatarSrc = $derived(
-        userData.picture && String(userData.picture).startsWith("http")
-            ? userData.picture
-            : defaultAvatar,
-    );
+    let avatarSrc = $derived.by(() => {
+        const photo = userData.photo || userData.picture;
+        if (!photo) return defaultAvatar;
+        return resolveMediaUrl(photo) || defaultAvatar;
+    });
 
     function toggleSidebar() {
         isSidebarOpen = !isSidebarOpen;
@@ -587,8 +590,8 @@
             </div>
         {/if}
 
-        <!-- DROPDOWN 3: ADMINISTRAÇÃO (Usuários a Gerenciar Produtos) -->
-        {#if isLoggedIn && isAdmin}
+        <!-- DROPDOWN 3: ADMINISTRAÇÃO / GESTÃO -->
+        {#if isLoggedIn && isStaff}
             <div
                 class="flex-shrink-0 rounded-2xl border border-border-ui/60 bg-bg-secondary/35"
             >
@@ -601,7 +604,7 @@
                     <span
                         class="text-xs font-black uppercase tracking-[0.18em] text-text-primary"
                     >
-                        Administração
+                        {isAdmin ? "Administração" : "Gestão"}
                     </span>
                     <svg
                         xmlns="http://www.w3.org/2000/svg"
@@ -625,6 +628,40 @@
                     <div
                         class="px-2.5 pb-2.5 pt-1 flex flex-col gap-1 border-t border-border-ui/40"
                     >
+                        <button
+                            type="button"
+                            onclick={() => navigateToDashboardTab("counselor_review")}
+                            class="flex items-center gap-3.5 transition-all p-2.5 rounded-xl group cursor-pointer text-left
+                                   {isDashboardPage && activeTab === 'counselor_review'
+                                ? 'bg-brand text-white'
+                                : 'text-text-secondary hover:text-brand hover:bg-brand/5'}"
+                        >
+                            <div
+                                class="w-9 h-9 flex items-center justify-center rounded-xl transition-colors shadow-sm
+                                       {isDashboardPage && activeTab === 'counselor_review'
+                                    ? 'bg-white/20 text-white'
+                                    : 'bg-bg-secondary group-hover:bg-brand/10'}"
+                            >
+                                <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    width="18"
+                                    height="18"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2.2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                >
+                                    <path d="M9 11l3 3L22 4" />
+                                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                                </svg>
+                            </div>
+                            <span class="font-bold text-sm tracking-wide"
+                                >Revisão de Formulários</span
+                            >
+                        </button>
+
                         <button
                             type="button"
                             onclick={() => navigateToDashboardTab("users")}
@@ -661,41 +698,43 @@
                             >
                         </button>
 
-                        <button
-                            type="button"
-                            onclick={() => navigateToDashboardTab("event_form")}
-                            class="flex items-center gap-3.5 transition-all p-2.5 rounded-xl group cursor-pointer text-left
-                                   {isDashboardPage &&
-                            activeTab === 'event_form'
-                                ? 'bg-brand text-white'
-                                : 'text-text-secondary hover:text-brand hover:bg-brand/5'}"
-                        >
-                            <div
-                                class="w-9 h-9 flex items-center justify-center rounded-xl transition-colors shadow-sm
+                        {#if isAdmin}
+                            <button
+                                type="button"
+                                onclick={() => navigateToDashboardTab("event_form")}
+                                class="flex items-center gap-3.5 transition-all p-2.5 rounded-xl group cursor-pointer text-left
                                        {isDashboardPage &&
                                 activeTab === 'event_form'
-                                    ? 'bg-white/20 text-white'
-                                    : 'bg-bg-secondary group-hover:bg-brand/10'}"
+                                    ? 'bg-brand text-white'
+                                    : 'text-text-secondary hover:text-brand hover:bg-brand/5'}"
                             >
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    width="18"
-                                    height="18"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2.2"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
+                                <div
+                                    class="w-9 h-9 flex items-center justify-center rounded-xl transition-colors shadow-sm
+                                           {isDashboardPage &&
+                                    activeTab === 'event_form'
+                                        ? 'bg-white/20 text-white'
+                                        : 'bg-bg-secondary group-hover:bg-brand/10'}"
                                 >
-                                    <path d="M12 5v14" />
-                                    <path d="M5 12h14" />
-                                </svg>
-                            </div>
-                            <span class="font-bold text-sm tracking-wide"
-                                >Criar Atividade</span
-                            >
-                        </button>
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        width="18"
+                                        height="18"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2.2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    >
+                                        <path d="M12 5v14" />
+                                        <path d="M5 12h14" />
+                                    </svg>
+                                </div>
+                                <span class="font-bold text-sm tracking-wide"
+                                    >Criar Atividade</span
+                                >
+                            </button>
+                        {/if}
 
                         <button
                             type="button"
@@ -739,87 +778,89 @@
                             >
                         </button>
 
-                        <button
-                            type="button"
-                            onclick={() =>
-                                navigateToDashboardTab("questions_admin")}
-                            class="flex items-center gap-3.5 transition-all p-2.5 rounded-xl group cursor-pointer text-left
-                                   {isDashboardPage &&
-                            activeTab === 'questions_admin'
-                                ? 'bg-brand text-white'
-                                : 'text-text-secondary hover:text-brand hover:bg-brand/5'}"
-                        >
-                            <div
-                                class="w-9 h-9 flex items-center justify-center rounded-xl transition-colors shadow-sm
+                        {#if isAdmin}
+                            <button
+                                type="button"
+                                onclick={() =>
+                                    navigateToDashboardTab("questions_admin")}
+                                class="flex items-center gap-3.5 transition-all p-2.5 rounded-xl group cursor-pointer text-left
                                        {isDashboardPage &&
                                 activeTab === 'questions_admin'
-                                    ? 'bg-white/20 text-white'
-                                    : 'bg-bg-secondary group-hover:bg-brand/10'}"
+                                    ? 'bg-brand text-white'
+                                    : 'text-text-secondary hover:text-brand hover:bg-brand/5'}"
                             >
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    width="18"
-                                    height="18"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2.2"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
+                                <div
+                                    class="w-9 h-9 flex items-center justify-center rounded-xl transition-colors shadow-sm
+                                           {isDashboardPage &&
+                                    activeTab === 'questions_admin'
+                                        ? 'bg-white/20 text-white'
+                                        : 'bg-bg-secondary group-hover:bg-brand/10'}"
                                 >
-                                    <circle cx="12" cy="12" r="10" />
-                                    <path
-                                        d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"
-                                    />
-                                    <line x1="12" x2="12.01" y1="17" y2="17" />
-                                </svg>
-                            </div>
-                            <span class="font-bold text-sm tracking-wide"
-                                >Perguntas</span
-                            >
-                        </button>
-
-                        <button
-                            type="button"
-                            onclick={() => navigateToDashboardTab("sectors")}
-                            class="flex items-center gap-3.5 transition-all p-2.5 rounded-xl group cursor-pointer text-left
-                                   {isDashboardPage && activeTab === 'sectors'
-                                ? 'bg-brand text-white'
-                                : 'text-text-secondary hover:text-brand hover:bg-brand/5'}"
-                        >
-                            <div
-                                class="w-9 h-9 flex items-center justify-center rounded-xl transition-colors shadow-sm
-                                       {isDashboardPage &&
-                                activeTab === 'sectors'
-                                    ? 'bg-white/20 text-white'
-                                    : 'bg-bg-secondary group-hover:bg-brand/10'}"
-                            >
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    width="18"
-                                    height="18"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2.2"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                >
-                                    <rect
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
                                         width="18"
                                         height="18"
-                                        x="3"
-                                        y="3"
-                                        rx="2"
-                                    />
-                                    <path d="M3 9h18" />
-                                    <path d="M9 21V9" />
-                                </svg>
-                            </div>
-                            <span class="font-bold text-sm tracking-wide"
-                                >Setores</span
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2.2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    >
+                                        <circle cx="12" cy="12" r="10" />
+                                        <path
+                                            d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"
+                                        />
+                                        <line x1="12" x2="12.01" y1="17" y2="17" />
+                                    </svg>
+                                </div>
+                                <span class="font-bold text-sm tracking-wide"
+                                    >Perguntas</span
+                                >
+                            </button>
+
+                            <button
+                                type="button"
+                                onclick={() => navigateToDashboardTab("sectors")}
+                                class="flex items-center gap-3.5 transition-all p-2.5 rounded-xl group cursor-pointer text-left
+                                       {isDashboardPage && activeTab === 'sectors'
+                                    ? 'bg-brand text-white'
+                                    : 'text-text-secondary hover:text-brand hover:bg-brand/5'}"
                             >
-                        </button>
+                                <div
+                                    class="w-9 h-9 flex items-center justify-center rounded-xl transition-colors shadow-sm
+                                           {isDashboardPage &&
+                                    activeTab === 'sectors'
+                                        ? 'bg-white/20 text-white'
+                                        : 'bg-bg-secondary group-hover:bg-brand/10'}"
+                                >
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        width="18"
+                                        height="18"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2.2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    >
+                                        <rect
+                                            width="18"
+                                            height="18"
+                                            x="3"
+                                            y="3"
+                                            rx="2"
+                                        />
+                                        <path d="M3 9h18" />
+                                        <path d="M9 21V9" />
+                                    </svg>
+                                </div>
+                                <span class="font-bold text-sm tracking-wide"
+                                    >Setores</span
+                                >
+                            </button>
+                        {/if}
 
                         <button
                             type="button"
@@ -862,43 +903,45 @@
                             >
                         </button>
 
-                        <button
-                            type="button"
-                            onclick={() => navigateToDashboardTab("products")}
-                            class="flex items-center gap-3.5 transition-all p-2.5 rounded-xl group cursor-pointer text-left
-                                   {isDashboardPage && activeTab === 'products'
-                                ? 'bg-brand text-white'
-                                : 'text-text-secondary hover:text-brand hover:bg-brand/5'}"
-                        >
-                            <div
-                                class="w-9 h-9 flex items-center justify-center rounded-xl transition-colors shadow-sm
-                                       {isDashboardPage &&
-                                activeTab === 'products'
-                                    ? 'bg-white/20 text-white'
-                                    : 'bg-bg-secondary group-hover:bg-brand/10'}"
+                        {#if isAdmin}
+                            <button
+                                type="button"
+                                onclick={() => navigateToDashboardTab("products")}
+                                class="flex items-center gap-3.5 transition-all p-2.5 rounded-xl group cursor-pointer text-left
+                                       {isDashboardPage && activeTab === 'products'
+                                    ? 'bg-brand text-white'
+                                    : 'text-text-secondary hover:text-brand hover:bg-brand/5'}"
                             >
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    width="18"
-                                    height="18"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2.2"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
+                                <div
+                                    class="w-9 h-9 flex items-center justify-center rounded-xl transition-colors shadow-sm
+                                           {isDashboardPage &&
+                                    activeTab === 'products'
+                                        ? 'bg-white/20 text-white'
+                                        : 'bg-bg-secondary group-hover:bg-brand/10'}"
                                 >
-                                    <path
-                                        d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"
-                                    />
-                                    <path d="M3 6h18" />
-                                    <path d="M16 10a4 4 0 0 1-8 0" />
-                                </svg>
-                            </div>
-                            <span class="font-bold text-sm tracking-wide"
-                                >Gerenciar Produtos</span
-                            >
-                        </button>
+                                    <svg
+                                        xmlns="http://www.w3.org/2000/svg"
+                                        width="18"
+                                        height="18"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2.2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    >
+                                        <path
+                                            d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"
+                                        />
+                                        <path d="M3 6h18" />
+                                        <path d="M16 10a4 4 0 0 1-8 0" />
+                                    </svg>
+                                </div>
+                                <span class="font-bold text-sm tracking-wide"
+                                    >Gerenciar Produtos</span
+                                >
+                            </button>
+                        {/if}
                     </div>
                 {/if}
             </div>
