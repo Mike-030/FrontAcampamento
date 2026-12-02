@@ -1,7 +1,8 @@
 import "../../chunks/internal.js";
-import { C as attr, T as escape_html, a as ensure_array_like, c as store_get, i as derived, l as stringify, n as attr_style, o as head, t as attr_class, u as unsubscribe_stores } from "../../chunks/server.js";
+import { C as attr, a as ensure_array_like, c as store_get, i as derived, l as stringify, n as attr_style, o as head, t as attr_class, u as unsubscribe_stores, w as escape_html } from "../../chunks/server.js";
 import { t as goto } from "../../chunks/client.js";
-import { o as token } from "../../chunks/api.js";
+import { l as token } from "../../chunks/api.js";
+import "../../chunks/stores.js";
 import { n as Modal, r as LogoComunidadeSaoMiguel_default, t as Navbar } from "../../chunks/Navbar.js";
 import { t as SaoMiguelArcanjo_default } from "../../chunks/SaoMiguelArcanjo.js";
 //#region src/lib/Login.svelte

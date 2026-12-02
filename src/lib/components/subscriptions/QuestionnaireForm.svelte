@@ -15,20 +15,62 @@
     let submitting = $state(false);
     let error = $state("");
     
+    /** @type {any} */
     let preRegistration = $state(null);
+    /** @type {any[]} */
     let questions = $state([]);
     
     // Store answers as { question_id: answer_value }
+    /** @type {Record<number, any>} */
     let formData = $state({});
 
     onMount(() => {
         fetchData();
     });
 
+    /**
+     * Verifica se uma pergunta condicional deve estar visível e obrigatória com base na resposta da pergunta pai
+     * @param {any} q
+     */
+    function isQuestionApplicable(q) {
+        if (!q.depends_on_option_id || !q.depends_on_option) {
+            return true;
+        }
+        const parentOpt = q.depends_on_option;
+        const parentQuestionId = parentOpt.question_id;
+        const expectedText = String(parentOpt.text || "").trim();
+        const currentParentVal = formData[parentQuestionId];
+
+        if (Array.isArray(currentParentVal)) {
+            return currentParentVal.map((v) => String(v).trim()).includes(expectedText);
+        }
+        return String(currentParentVal || "").trim() === expectedText;
+    }
+
+    /**
+     * Verifica se a pergunta pode ser editada (formulário novo, campo devolvido ou filha condicional de campo devolvido)
+     * @param {any} q
+     */
+    function isQuestionEditable(q) {
+        if (!preRegistration?.is_form_returned) {
+            return !preRegistration?.has_answered_form;
+        }
+        const returnedIds = Array.isArray(preRegistration.returned_fields)
+            ? preRegistration.returned_fields.map(Number)
+            : [];
+        if (returnedIds.includes(Number(q.id))) {
+            return true;
+        }
+        const parentQuestionId = q.depends_on_option?.question_id;
+        if (parentQuestionId && returnedIds.includes(Number(parentQuestionId))) {
+            return true;
+        }
+        return false;
+    }
+
     async function fetchData() {
         try {
             loading = true;
-            // Fetch subscription details
             const subRes = await fetch(`${API_URL}/v1/subscriptions/${preRegistrationId}`, {
                 headers: {
                     Authorization: `Bearer ${token}`,
@@ -46,7 +88,6 @@
 
             const categoryId = preRegistration.event.category.id;
 
-            // Fetch questions for this category
             const qRes = await fetch(`${API_URL}/v1/questions?category_id=${categoryId}`, {
                 headers: {
                     Authorization: `Bearer ${token}`,
@@ -58,13 +99,11 @@
             const qData = await qRes.json();
             questions = qData.data || [];
             
-            // Initialize formData
             questions.forEach(q => {
                 formData[q.id] = q.type === 'Fechada (Múltipla Escolha)' ? [] : "";
             });
 
-            // If form is returned, fetch existing answers
-            if (preRegistration.is_form_returned) {
+            if (preRegistration.is_form_returned || preRegistration.has_answered_form) {
                 const ansRes = await fetch(`${API_URL}/v1/answers?pre_registration_id=${preRegistrationId}`, {
                     headers: {
                         Authorization: `Bearer ${token}`,
@@ -79,8 +118,7 @@
                             const q = questions.find(question => question.id === ans.question_id);
                             if (q) {
                                 if (q.type === 'Fechada (Múltipla Escolha)') {
-                                    // Assumes multiple choice answers are comma-separated string
-                                    formData[q.id] = ans.answer ? ans.answer.split(', ').map(s => s.trim()) : [];
+                                    formData[q.id] = ans.answer ? ans.answer.split(',').map(s => s.trim()).filter(Boolean) : [];
                                 } else {
                                     formData[q.id] = ans.answer || "";
                                 }
@@ -102,6 +140,24 @@
 
     function requestSubmit(e) {
         e.preventDefault();
+
+        // Valida perguntas visíveis e editáveis (especialmente opções fechadas radio/checkbox)
+        for (const q of questions) {
+            if (!isQuestionApplicable(q) || !isQuestionEditable(q)) continue;
+
+            const ans = formData[q.id];
+            const isEmpty = Array.isArray(ans)
+                ? ans.length === 0
+                : String(ans || "").trim() === "";
+
+            if (isEmpty) {
+                if (showModal) {
+                    showModal("error", `Por favor, responda a pergunta obrigatória: "${q.text}"`);
+                }
+                return;
+            }
+        }
+
         showModal(
            "confirm", "Tem certeza que deseja enviar o formulário? Após o envio, as respostas não poderão ser alteradas.",
             () => {
@@ -117,13 +173,19 @@
             error = "";
 
             const answersArray = questions.map(q => {
+                if (!isQuestionApplicable(q)) {
+                    return {
+                        question_id: q.id,
+                        answer: "",
+                    };
+                }
                 let ans = formData[q.id];
                 if (Array.isArray(ans)) {
-                    ans = ans.join(', '); // If checkbox, join multiple answers
+                    ans = ans.join(', ');
                 }
                 return {
                     question_id: q.id,
-                    answer: String(ans)
+                    answer: String(ans ?? "")
                 };
             });
 
@@ -197,7 +259,7 @@
             <div class="mb-10 bg-red-500/10 border border-red-500/20 p-6 rounded-3xl">
                 <h3 class="text-red-500 font-black text-lg mb-2 flex items-center gap-2">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                    Instruções do Administrador
+                    Instruções da Equipe
                 </h3>
                 <p class="text-text-primary font-medium whitespace-pre-wrap">{preRegistration.return_instructions}</p>
             </div>
@@ -222,73 +284,77 @@
         {:else}
             <form onsubmit={requestSubmit} class="space-y-8 bg-bg-secondary p-8 md:p-12 rounded-[3rem] shadow-xl border border-border-ui">
                 {#each questions as q}
-                    {@const isEditable = !preRegistration.is_form_returned || (preRegistration.returned_fields && preRegistration.returned_fields.includes(q.id))}
-                    <div class="space-y-3 {isEditable ? '' : 'opacity-60 pointer-events-none grayscale'}">
-                        <div class="text-lg font-black text-text-primary flex justify-between items-center">
-                            <span>
-                                {q.text}
-                                <span class="text-brand">*</span>
-                            </span>
-                            {#if preRegistration.is_form_returned && !isEditable}
-                                <span class="text-xs bg-bg-primary px-3 py-1 rounded-full text-text-secondary border border-border-ui uppercase tracking-widest">
-                                    Bloqueado
+                    {#if isQuestionApplicable(q)}
+                        {@const isEditable = isQuestionEditable(q)}
+                        <div class="space-y-3 {isEditable ? '' : 'opacity-60 pointer-events-none grayscale'}">
+                            <div class="text-lg font-black text-text-primary flex justify-between items-center gap-3">
+                                <span>
+                                    {q.text}
+                                    <span class="text-brand">*</span>
                                 </span>
+                                {#if !isEditable}
+                                    <span class="text-xs bg-bg-primary px-3 py-1 rounded-full text-text-secondary border border-border-ui uppercase tracking-widest shrink-0">
+                                        Bloqueado
+                                    </span>
+                                {/if}
+                            </div>
+
+                            {#if q.type === 'Fechada (Única Escolha)' && q.options}
+                                <div class="space-y-3 mt-4">
+                                    {#each q.options as opt}
+                                        <label class="flex items-center gap-3 p-4 border border-border-ui rounded-xl {isEditable ? 'cursor-pointer hover:bg-bg-primary' : 'cursor-not-allowed'} transition-colors">
+                                            <input
+                                                type="radio"
+                                                name="question_{q.id}"
+                                                value={opt.text}
+                                                bind:group={formData[q.id]}
+                                                disabled={!isEditable}
+                                                class="w-5 h-5 text-brand focus:ring-brand accent-brand"
+                                            />
+                                            <span class="text-text-primary font-medium">{opt.text}</span>
+                                        </label>
+                                    {/each}
+                                </div>
+                            {:else if q.type === 'Fechada (Múltipla Escolha)' && q.options}
+                                <div class="space-y-3 mt-4">
+                                    {#each q.options as opt}
+                                        <label class="flex items-center gap-3 p-4 border border-border-ui rounded-xl {isEditable ? 'cursor-pointer hover:bg-bg-primary' : 'cursor-not-allowed'} transition-colors">
+                                            <input
+                                                type="checkbox"
+                                                value={opt.text}
+                                                checked={Array.isArray(formData[q.id]) && formData[q.id].includes(opt.text)}
+                                                onchange={(e) => handleCheckbox(q.id, opt.text, e.currentTarget.checked)}
+                                                disabled={!isEditable}
+                                                class="w-5 h-5 text-brand rounded focus:ring-brand accent-brand"
+                                            />
+                                            <span class="text-text-primary font-medium">{opt.text}</span>
+                                        </label>
+                                    {/each}
+                                </div>
+                            {:else}
+                                <textarea 
+                                    required={isEditable}
+                                    bind:value={formData[q.id]}
+                                    disabled={!isEditable}
+                                    rows="4"
+                                    class="w-full bg-bg-primary border-2 border-border-ui rounded-xl px-4 py-3 text-text-primary focus:border-brand focus:outline-none transition-colors mt-4 {isEditable ? '' : 'cursor-not-allowed'}"
+                                ></textarea>
                             {/if}
                         </div>
-
-                        {#if q.type === 'Fechada (Única Escolha)' && q.options}
-                            <div class="space-y-3 mt-4">
-                                {#each q.options as opt}
-                                    <label class="flex items-center gap-3 p-4 border border-border-ui rounded-xl {isEditable ? 'cursor-pointer hover:bg-bg-primary' : 'cursor-not-allowed'} transition-colors">
-                                        <input
-                                            type="radio"
-                                            name="question_{q.id}"
-                                            value={opt.text}
-                                            bind:group={formData[q.id]}
-                                            disabled={!isEditable}
-                                            class="w-5 h-5 text-brand focus:ring-brand accent-brand"
-                                        />
-                                        <span class="text-text-primary font-medium">{opt.text}</span>
-                                    </label>
-                                {/each}
-                            </div>
-                        {:else if q.type === 'Fechada (Múltipla Escolha)' && q.options}
-                            <div class="space-y-3 mt-4">
-                                {#each q.options as opt}
-                                    <label class="flex items-center gap-3 p-4 border border-border-ui rounded-xl {isEditable ? 'cursor-pointer hover:bg-bg-primary' : 'cursor-not-allowed'} transition-colors">
-                                        <input
-                                            type="checkbox"
-                                            value={opt.text}
-                                            checked={formData[q.id].includes(opt.text)}
-                                            onchange={(e) => handleCheckbox(q.id, opt.text, e.currentTarget.checked)}
-                                            disabled={!isEditable}
-                                            class="w-5 h-5 text-brand rounded focus:ring-brand accent-brand"
-                                        />
-                                        <span class="text-text-primary font-medium">{opt.text}</span>
-                                    </label>
-                                {/each}
-                            </div>
-                        {:else}
-                            <textarea 
-                                required 
-                                bind:value={formData[q.id]}
-                                disabled={!isEditable}
-                                rows="4"
-                                class="w-full bg-bg-primary border-2 border-border-ui rounded-xl px-4 py-3 text-text-primary focus:border-brand focus:outline-none transition-colors mt-4 {isEditable ? '' : 'cursor-not-allowed'}"
-                            ></textarea>
-                        {/if}
-                    </div>
+                    {/if}
                 {/each}
 
-                <div class="pt-6 border-t border-border-ui flex justify-end">
-                    <button
-                        type="submit"
-                        disabled={submitting}
-                        class="px-8 py-4 bg-brand text-white font-black uppercase tracking-widest rounded-2xl hover:brightness-110 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                        {submitting ? 'Enviando...' : 'Enviar Respostas'}
-                    </button>
-                </div>
+                {#if !preRegistration?.has_answered_form || preRegistration?.is_form_returned}
+                    <div class="pt-6 border-t border-border-ui flex justify-end">
+                        <button
+                            type="submit"
+                            disabled={submitting}
+                            class="px-8 py-4 bg-brand text-white font-black uppercase tracking-widest rounded-2xl hover:brightness-110 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                        >
+                            {submitting ? 'Enviando...' : 'Enviar Respostas'}
+                        </button>
+                    </div>
+                {/if}
             </form>
         {/if}
     </div>

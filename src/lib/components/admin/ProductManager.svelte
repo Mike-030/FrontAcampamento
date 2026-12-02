@@ -1,5 +1,5 @@
 <script>
-    import { API_URL } from "$lib/services/api.js";
+    import { API_URL, resolveMediaUrl } from "$lib/services/api.js";
     import { onMount } from "svelte";
 
     let { token, showModal, closeModal } = $props();
@@ -33,15 +33,8 @@
 
     let previewSrc = $derived.by(() => {
         const raw = form.image.trim();
-        if (
-            !previewFailed &&
-            raw &&
-            (raw.startsWith("http://") ||
-                raw.startsWith("https://") ||
-                raw.startsWith("/") ||
-                raw.startsWith("data:image/"))
-        ) {
-            return raw;
+        if (!previewFailed && raw) {
+            return resolveMediaUrl(raw);
         }
         return "";
     });
@@ -139,7 +132,7 @@
     async function handleSave(e) {
         e.preventDefault();
 
-        const normalizedPrice = String(form.price).replace(", ", ".").trim();
+        const normalizedPrice = String(form.price).replace(",", ".").trim();
         const numericPrice = Number(normalizedPrice);
 
         if (!form.name.trim()) {
@@ -272,15 +265,8 @@
     function resolveImage(product) {
         const key = String(product.id ?? product.name);
         const raw = typeof product.image === "string" ? product.image.trim() : "";
-        if (
-            !failedImages[key] &&
-            raw &&
-            (raw.startsWith("http://") ||
-                raw.startsWith("https://") ||
-                raw.startsWith("/") ||
-                raw.startsWith("data:image/"))
-        ) {
-            return raw;
+        if (!failedImages[key] && raw) {
+            return resolveMediaUrl(raw);
         }
         return "";
     }

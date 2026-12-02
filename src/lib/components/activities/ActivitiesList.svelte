@@ -1,5 +1,9 @@
 <script>
-    import { formatCurrency } from "$lib/services/api.js";
+    import {
+        formatCurrency,
+        formatDateBR,
+        parseLocalDateEnd,
+    } from "$lib/services/api.js";
 
     let {
         events = [],
@@ -23,32 +27,38 @@
         if (!activity) return false;
         const now = new Date();
 
-        // Se a data de início da atividade já passou, está indisponível
-        if (activity.start_date && new Date(activity.start_date) < now) {
-            return true;
+        // Se a atividade já encerrou (data de início + duração), está indisponível
+        if (activity.start_date) {
+            const startEnd = parseLocalDateEnd(activity.start_date);
+            if (startEnd) {
+                const duration = Math.max(1, Number(activity.duration_days) || 1);
+                const activityEnd = new Date(startEnd);
+                activityEnd.setDate(activityEnd.getDate() + duration - 1);
+                if (activityEnd < now) {
+                    return true;
+                }
+            }
         }
 
-        // Para acampamento, checamos o fim das inscrições
+        // Para acampamento, checamos o fim das inscrições pré-sorteio (com fallback para registro geral)
         if (
             activity.activitable_type === "App\\Models\\Camping" &&
             activity.activitable
         ) {
             /** @type {number[]} */
             const endDates = [];
-            if (activity.activitable.camper_registration_end_date) {
-                endDates.push(
-                    new Date(
-                        activity.activitable.camper_registration_end_date,
-                    ).getTime(),
-                );
-            }
-            if (activity.activitable.servant_registration_end_date) {
-                endDates.push(
-                    new Date(
-                        activity.activitable.servant_registration_end_date,
-                    ).getTime(),
-                );
-            }
+            const rawCamperEnd =
+                activity.activitable.raffle_camper_subscription_end_date ||
+                activity.activitable.camper_registration_end_date;
+            const rawServantEnd =
+                activity.activitable.raffle_servant_subscription_end_date ||
+                activity.activitable.servant_registration_end_date;
+
+            const camperEnd = parseLocalDateEnd(rawCamperEnd);
+            if (camperEnd) endDates.push(camperEnd.getTime());
+
+            const servantEnd = parseLocalDateEnd(rawServantEnd);
+            if (servantEnd) endDates.push(servantEnd.getTime());
 
             if (endDates.length > 0) {
                 const maxDate = new Date(Math.max(...endDates));
@@ -259,9 +269,7 @@
                             <span
                                 class="text-xs text-text-secondary font-medium"
                             >
-                                {new Date(event.start_date).toLocaleDateString(
-                                   "pt-BR",
-                                )}
+                                {formatDateBR(event.start_date)}
                             </span>
                         </div>
                     {/if}

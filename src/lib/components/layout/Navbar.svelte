@@ -1,7 +1,7 @@
 <script>
     import { goto } from "$app/navigation";
     import { page } from "$app/stores";
-    import { token, user, setLogout } from "$lib/stores/auth.js";
+    import { token, user, logoutFromServer } from "$lib/stores/auth.js";
     import { isDarkMode, toggleTheme } from "$lib/stores/theme.js";
     import { resolveMediaUrl } from "$lib/services/api.js";
 
@@ -154,9 +154,9 @@
             isOpen: true,
             type: "confirm",
             message: "Tem certeza que deseja sair da sua conta? ",
-            onConfirm: () => {
+            onConfirm: async () => {
                 logoutModal.isOpen = false;
-                setLogout();
+                await logoutFromServer();
                 goto("/");
             },
         };

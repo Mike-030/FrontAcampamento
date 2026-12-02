@@ -1,7 +1,7 @@
 import "../../../chunks/internal.js";
-import { C as attr, T as escape_html, a as ensure_array_like, c as store_get, i as derived, l as stringify, o as head, t as attr_class, u as unsubscribe_stores } from "../../../chunks/server.js";
+import { C as attr, a as ensure_array_like, c as store_get, i as derived, l as stringify, o as head, t as attr_class, u as unsubscribe_stores, w as escape_html } from "../../../chunks/server.js";
 import "../../../chunks/client.js";
-import { o as token } from "../../../chunks/api.js";
+import { l as token } from "../../../chunks/api.js";
 import { n as Modal, r as LogoComunidadeSaoMiguel_default, t as Navbar } from "../../../chunks/Navbar.js";
 //#region src/lib/Register.svelte
 function Register($$renderer, $$props) {
@@ -39,6 +39,8 @@ function Register($$renderer, $$props) {
 		let maskedCpf = "";
 		let maskedPhone = "";
 		let maskedCep = "";
+		/** @type {Array<{ id: number, title: string }>} */
+		let maritalStatuses = [];
 		let selectedDay = 1;
 		let selectedMonth = 1;
 		let selectedYear = 2e3;
@@ -96,35 +98,61 @@ function Register($$renderer, $$props) {
 				$$renderer.option({ value: "" }, ($$renderer) => {
 					$$renderer.push(`Selecione...`);
 				});
-				$$renderer.option({ value: "1" }, ($$renderer) => {
-					$$renderer.push(`Solteiro(a)`);
-				});
-				$$renderer.option({ value: "2" }, ($$renderer) => {
-					$$renderer.push(`Casado(a)`);
-				});
-				$$renderer.option({ value: "3" }, ($$renderer) => {
-					$$renderer.push(`Divorciado(a)`);
-				});
-				$$renderer.option({ value: "4" }, ($$renderer) => {
-					$$renderer.push(`Viúvo(a)`);
-				});
+				if (maritalStatuses.length > 0) {
+					$$renderer.push("<!--[0-->");
+					$$renderer.push(`<!--[-->`);
+					const each_array = ensure_array_like(maritalStatuses);
+					for (let $$index = 0, $$length = each_array.length; $$index < $$length; $$index++) {
+						let ms = each_array[$$index];
+						$$renderer.option({ value: ms.id }, ($$renderer) => {
+							$$renderer.push(`${escape_html(ms.title)}`);
+						});
+					}
+					$$renderer.push(`<!--]-->`);
+				} else {
+					$$renderer.push("<!--[-1-->");
+					$$renderer.option({ value: "1" }, ($$renderer) => {
+						$$renderer.push(`Solteiro`);
+					});
+					$$renderer.push(` `);
+					$$renderer.option({ value: "2" }, ($$renderer) => {
+						$$renderer.push(`Casado`);
+					});
+					$$renderer.push(` `);
+					$$renderer.option({ value: "3" }, ($$renderer) => {
+						$$renderer.push(`Namorando`);
+					});
+					$$renderer.push(` `);
+					$$renderer.option({ value: "4" }, ($$renderer) => {
+						$$renderer.push(`União estável`);
+					});
+					$$renderer.push(` `);
+					$$renderer.option({ value: "5" }, ($$renderer) => {
+						$$renderer.push(`Viúvo`);
+					});
+					$$renderer.push(` `);
+					$$renderer.option({ value: "6" }, ($$renderer) => {
+						$$renderer.push(`Divorciado`);
+					});
+				}
+				$$renderer.push(`<!--]-->`);
 			});
 			$$renderer.push(`</div> <div class="space-y-3 md:col-span-2"><p class="text-text-secondary text-[10px] font-bold uppercase tracking-widest ml-1">Data de Nascimento</p> <div class="bg-bg-primary/50 border border-border-ui rounded-3xl p-6 relative overflow-hidden h-48 flex items-center justify-around group"><div class="absolute left-4 right-4 h-12 border-y-2 border-brand/20 bg-brand/5 pointer-events-none rounded-xl"></div> <div id="scroll-day" class="w-1/4 h-full overflow-y-auto no-scrollbar snap-y snap-mandatory scroll-smooth text-center z-10 select-none svelte-1p4rrxu" style="scrollbar-width: none; touch-action: pan-y;"><div class="h-[72px]"></div> <!--[-->`);
-			const each_array = ensure_array_like(daysList());
-			for (let $$index = 0, $$length = each_array.length; $$index < $$length; $$index++) {
-				let d = each_array[$$index];
+			const each_array_1 = ensure_array_like(daysList());
+			for (let $$index_1 = 0, $$length = each_array_1.length; $$index_1 < $$length; $$index_1++) {
+				let d = each_array_1[$$index_1];
 				$$renderer.push(`<div${attr("data-val", d)}${attr_class(`picker-item h-12 flex items-center justify-center font-black text-xl snap-center transition-all duration-300 ${stringify(selectedDay === d ? "text-brand scale-110" : "text-text-secondary opacity-10 scale-90")}`)}>${escape_html(String(d).padStart(2, "0"))}</div>`);
 			}
 			$$renderer.push(`<!--]--> <div class="h-[72px]"></div></div> <div id="scroll-month" class="w-1/3 h-full overflow-y-auto no-scrollbar snap-y snap-mandatory scroll-smooth text-center z-10 select-none svelte-1p4rrxu" style="scrollbar-width: none; touch-action: pan-y;"><div class="h-[72px]"></div> <!--[-->`);
-			const each_array_1 = ensure_array_like(months);
-			for (let i = 0, $$length = each_array_1.length; i < $$length; i++) {
-				let m = each_array_1[i];
+			const each_array_2 = ensure_array_like(months);
+			for (let i = 0, $$length = each_array_2.length; i < $$length; i++) {
+				let m = each_array_2[i];
 				$$renderer.push(`<div${attr("data-val", i + 1)}${attr_class(`picker-item h-12 flex items-center justify-center font-black text-sm snap-center transition-all duration-300 ${stringify(selectedMonth === i + 1 ? "text-brand scale-110" : "text-text-secondary opacity-10 scale-90")}`)}>${escape_html(m)}</div>`);
 			}
 			$$renderer.push(`<!--]--> <div class="h-[72px]"></div></div> <div id="scroll-year" class="w-1/4 h-full overflow-y-auto no-scrollbar snap-y snap-mandatory scroll-smooth text-center z-10 select-none svelte-1p4rrxu" style="scrollbar-width: none; touch-action: pan-y;"><div class="h-[72px]"></div> <!--[-->`);
-			const each_array_2 = ensure_array_like(years);
-			for (let $$index_2 = 0, $$length = each_array_2.length; $$index_2 < $$length; $$index_2++) {
-				let y = each_array_2[$$index_2];
+			const each_array_3 = ensure_array_like(years);
+			for (let $$index_3 = 0, $$length = each_array_3.length; $$index_3 < $$length; $$index_3++) {
+				let y = each_array_3[$$index_3];
 				$$renderer.push(`<div${attr("data-val", y)}${attr_class(`picker-item h-12 flex items-center justify-center font-black text-xl snap-center transition-all duration-300 ${stringify(selectedYear === y ? "text-brand scale-110" : "text-text-secondary opacity-10 scale-90")}`)}>${escape_html(y)}</div>`);
 			}
 			$$renderer.push(`<!--]--> <div class="h-[72px]"></div></div></div> <div class="px-2 flex items-center gap-2"><div class="flex-1 h-px bg-border-ui/30"></div> <p class="text-[10px] font-bold text-text-secondary uppercase tracking-[0.2em] whitespace-nowrap">Data: <span class="text-brand">${escape_html(String(selectedDay).padStart(2, "0"))} de ${escape_html(months[selectedMonth - 1])} de

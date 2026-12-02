@@ -2,12 +2,11 @@
     import { onMount } from "svelte";
     import Modal from "../ui/Modal.svelte";
     import { user as authUser, updateUser } from "$lib/stores/auth.js";
+    import { API_URL, resolveMediaUrl, formatDateBR } from "$lib/services/api.js";
     import { resizableColumns } from "$lib/actions/resizableColumns.js";
 
     let { token, isAdmin = false } = $props();
     let canManageRoles = $derived(isAdmin || $authUser?.is_admin === true);
-
-    const API_URL = import.meta.env.VITE_API_URL;
 
     let users = $state([]);
     let loadingUsers = $state(true);
@@ -352,11 +351,7 @@
 
     function formatDate(dateStr) {
         if (!dateStr) return "-";
-        try {
-            return new Date(dateStr).toLocaleDateString("pt-BR");
-        } catch {
-            return dateStr;
-        }
+        return formatDateBR(dateStr);
     }
 
     function formatSex(sex) {
@@ -367,7 +362,7 @@
 
     function formatCurrency(value) {
         if (!value && value !== 0) return "-";
-        return `R$ ${parseFloat(value).toFixed(2).replace(".", ", ")}`;
+        return `R$ ${parseFloat(value).toFixed(2).replace(".", ",")}`;
     }
 </script>
 
@@ -1131,12 +1126,9 @@
             <div
                 class="p-6 overflow-y-auto flex-1 bg-bg-primary flex justify-center items-center"
             >
-                {#if viewingDocumentUser.photo}
+                {#if resolveMediaUrl(viewingDocumentUser.photo)}
                     <img
-                        src={viewingDocumentUser.photo.startsWith("http") ||
-                        viewingDocumentUser.photo.startsWith("data: ")
-                            ? viewingDocumentUser.photo
-                            : `${API_URL}/storage/${viewingDocumentUser.photo}`}
+                        src={resolveMediaUrl(viewingDocumentUser.photo)}
                         alt="Documento"
                         class="max-w-full max-h-[60vh] rounded-xl object-contain border border-border-ui shadow-md"
                     />

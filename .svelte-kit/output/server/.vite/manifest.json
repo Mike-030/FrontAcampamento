@@ -16,6 +16,7 @@
       "_internal.js",
       "_api.js",
       "_client.js",
+      "_stores.js",
       "_server.js",
       "_theme.js"
     ],
@@ -94,6 +95,15 @@
     "file": "chunks/shared.js",
     "name": "shared"
   },
+  "_stores.js": {
+    "file": "chunks/stores.js",
+    "name": "stores",
+    "imports": [
+      "_internal.js",
+      "_client.js",
+      "_server.js"
+    ]
+  },
   "_theme.js": {
     "file": "chunks/theme.js",
     "name": "theme",
@@ -165,7 +175,7 @@
       "_theme.js"
     ],
     "css": [
-      "_app/immutable/assets/_layout.DGTxV7yL.css"
+      "_app/immutable/assets/_layout.CF2myVmI.css"
     ]
   },
   "src/routes/+page.svelte": {
@@ -177,8 +187,9 @@
       "_internal.js",
       "_api.js",
       "_client.js",
-      "_Navbar.js",
+      "_stores.js",
       "_server.js",
+      "_Navbar.js",
       "_SaoMiguelArcanjo.js"
     ],
     "css": [
@@ -194,8 +205,9 @@
       "_internal.js",
       "_api.js",
       "_client.js",
-      "_Navbar.js",
+      "_stores.js",
       "_server.js",
+      "_Navbar.js",
       "_theme.js"
     ]
   },
@@ -220,7 +232,7 @@
       "_internal.js",
       "_api.js",
       "_client.js",
-      "_Navbar.js",
+      "_stores.js",
       "_server.js"
     ]
   },
@@ -233,8 +245,8 @@
       "_internal.js",
       "_api.js",
       "_client.js",
-      "_Navbar.js",
-      "_server.js"
+      "_server.js",
+      "_Navbar.js"
     ],
     "css": [
       "_app/immutable/assets/_page.DFR3c0nP.css"

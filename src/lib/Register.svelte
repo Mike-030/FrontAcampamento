@@ -1,4 +1,5 @@
 <script>
+    import { onMount } from "svelte";
     import { API_URL } from "$lib/services/api.js";
     // Imagens utilizadas
     import logo from "../assets/LogoComunidadeSaoMiguel.png";
@@ -61,6 +62,23 @@
     let maskedCep = $state("");
     let loadingCep = $state(false);
 
+    /** @type {Array<{ id: number, title: string }>} */
+    let maritalStatuses = $state([]);
+
+    onMount(async () => {
+        try {
+            const res = await fetch(`${API_URL}/v1/marital-statuses`, {
+                headers: { Accept: "application/json" },
+            });
+            if (res.ok) {
+                const json = await res.json();
+                maritalStatuses = json.data || json || [];
+            }
+        } catch {
+            // Usa lista padrão se o servidor estiver temporariamente indisponível
+        }
+    });
+
     // Estados do Seletor de Data de Nascimento (Date Picker customizado)
     let selectedDay = $state(1);
     let selectedMonth = $state(1);
@@ -95,7 +113,7 @@
         if (selectedDay > daysInMonth) {
             selectedDay = daysInMonth;
         }
-    });
+    });
     // Funções para aplicar máscaras nos inputs
     /** @param {string} val */
     function applyCpfMask(val) {
@@ -220,6 +238,16 @@
             return;
         }
 
+        const birthDateObj = new Date(selectedYear, selectedMonth - 1, selectedDay, 0, 0, 0, 0);
+        const todayStart = new Date();
+        todayStart.setHours(0, 0, 0, 0);
+        if (birthDateObj >= todayStart) {
+            error = "A data de nascimento deve ser anterior à data de hoje.";
+            showModal("error", error);
+            loading = false;
+            return;
+        }
+
         const trimmedNumber = formData.address.number.trim();
         const trimmedComplement = formData.address.complement.trim();
         const resolvedComplement =
@@ -235,9 +263,8 @@
             ...formData,
             cpf: maskedCpf.replace(/\D/g, ""),
             phone: maskedPhone.replace(/\D/g, ""),
+            marital_status_id: Number(formData.marital_status_id),
             birthday: `${selectedYear}-${String(selectedMonth).padStart(2, "0")}-${String(selectedDay).padStart(2, "0")}`,
-            is_counselor: 0,
-            photo: "default.png",
             address: {
                 cep: rawCep,
                 street: formData.address.street.trim(),
@@ -645,10 +672,18 @@
                                     class="w-full bg-bg-primary/50 border border-border-ui rounded-2xl p-4 text-text-primary focus:border-brand outline-none transition-all appearance-none"
                                 >
                                     <option value="">Selecione...</option>
-                                    <option value="1">Solteiro(a)</option>
-                                    <option value="2">Casado(a)</option>
-                                    <option value="3">Divorciado(a)</option>
-                                    <option value="4">Viúvo(a)</option>
+                                    {#if maritalStatuses.length > 0}
+                                        {#each maritalStatuses as ms}
+                                            <option value={ms.id}>{ms.title}</option>
+                                        {/each}
+                                    {:else}
+                                        <option value="1">Solteiro</option>
+                                        <option value="2">Casado</option>
+                                        <option value="3">Namorando</option>
+                                        <option value="4">União estável</option>
+                                        <option value="5">Viúvo</option>
+                                        <option value="6">Divorciado</option>
+                                    {/if}
                                 </select>
                             </div>
 

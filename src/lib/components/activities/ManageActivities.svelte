@@ -3,7 +3,7 @@
     import ActivityForm from "./ActivityForm.svelte";
     import Modal from "../ui/Modal.svelte";
     import FormViewerModal from "../admin/FormViewerModal.svelte";
-    import { API_URL, resolveMediaUrl } from "$lib/services/api.js";
+    import { API_URL, resolveMediaUrl, formatDateBR } from "$lib/services/api.js";
     import { resizableColumns } from "$lib/actions/resizableColumns.js";
 
     let {
@@ -591,7 +591,7 @@
                     </button>
                 </div>
                 <div class="p-6 overflow-y-auto flex-1 bg-bg-primary flex justify-center items-center">
-                    {#if viewingDocumentUser.photo}
+                    {#if resolveMediaUrl(viewingDocumentUser.photo)}
                         <img 
                             src={resolveMediaUrl(viewingDocumentUser.photo)} 
                             alt="Documento" 
@@ -726,9 +726,7 @@
                                 >
                                 <td class="px-6 py-4">
                                     {event.start_date
-                                        ? new Date(
-                                              event.start_date,
-                                          ).toLocaleDateString("pt-BR")
+                                        ? formatDateBR(event.start_date)
                                         : "N/A"}
                                 </td>
                                 <td class="px-6 py-4 text-center font-medium">

@@ -15,6 +15,24 @@
     let formOrder = $state(0);
     let formType = $state("Aberta");
     let formOptions = $state([]);
+    /** @type {number | string} */
+    let formDependsOnOptionId = $state("");
+
+    let availableDependencyOptions = $derived(
+        questions
+            .filter(
+                (q) =>
+                    q.id !== currentQuestionId &&
+                    Array.isArray(q.options) &&
+                    q.options.length > 0,
+            )
+            .flatMap((q) =>
+                q.options.map((opt) => ({
+                    id: opt.id,
+                    label: `${q.text.length > 42 ? q.text.slice(0, 42) + "..." : q.text} → "${opt.text}"`,
+                })),
+            ),
+    );
 
     // Linking state
     let selectedCategoryId = $state("");
@@ -85,7 +103,8 @@
         formText = q.text;
         formOrder = q.order;
         formType = q.type || "Aberta";
-        formOptions = q.options ? q.options.map(o => ({text: o.text})) : [];
+        formOptions = q.options ? q.options.map(o => ({ id: o.id, text: o.text })) : [];
+        formDependsOnOptionId = q.depends_on_option_id ? Number(q.depends_on_option_id) : "";
     }
 
     function resetForm() {
@@ -95,6 +114,7 @@
         formOrder = 0;
         formType = "Aberta";
         formOptions = [];
+        formDependsOnOptionId = "";
     }
 
     function addOption() {
@@ -117,7 +137,7 @@
                 text: formText,
                 order: formOrder || 0,
                 type: formType,
-                section_id: 1, // default section
+                depends_on_option_id: formDependsOnOptionId ? Number(formDependsOnOptionId) : null,
                 options: formType.startsWith('Fechada') ? formOptions : []
             };
 
@@ -360,6 +380,26 @@
                                 <option value="Fechada (Múltipla Escolha)">Fechada (Múltipla Escolha)</option>
                             </select>
                         </div>
+                        {#if availableDependencyOptions.length > 0}
+                            <div>
+                                <label
+                                    for="question-depends-on"
+                                    class="block text-sm font-bold text-text-secondary mb-1 uppercase tracking-wider"
+                                >
+                                    Condicional (Opcional — Depende de Opção)
+                                </label>
+                                <select
+                                    id="question-depends-on"
+                                    bind:value={formDependsOnOptionId}
+                                    class="w-full bg-bg-primary border border-border-ui rounded-xl px-4 py-3 text-text-primary focus:outline-none focus:border-brand transition-colors text-sm"
+                                >
+                                    <option value="">Sempre exibir (sem dependência)</option>
+                                    {#each availableDependencyOptions as dep}
+                                        <option value={dep.id}>{dep.label}</option>
+                                    {/each}
+                                </select>
+                            </div>
+                        {/if}
                         {#if formType.startsWith('Fechada')}
                             <div class="space-y-3 border border-border-ui p-4 rounded-xl bg-bg-primary/50">
                                 <div class="flex items-center justify-between">
@@ -450,6 +490,9 @@
                                                 class="text-[10px] text-text-secondary uppercase tracking-widest mt-1"
                                             >
                                                 Ordem: {q.order} | Tipo: {q.type || "Aberta"}
+                                                {#if q.depends_on_option}
+                                                    | Depende de: "{q.depends_on_option.text}"
+                                                {/if}
                                             </p>
                                         </div>
                                         <div

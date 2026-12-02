@@ -1,4 +1,4 @@
-import { D as get, k as writable } from "./server.js";
+import { E as get, O as writable } from "./server.js";
 import "./index-server.js";
 import { n as registerThemePersister } from "./theme.js";
 import "./client.js";
@@ -39,6 +39,19 @@ function setLogout() {
 	token.set(null);
 	user.set(null);
 }
+async function logoutFromServer() {
+	const currentToken = get(token);
+	if (currentToken) try {
+		await fetch(`${API_URL}/v1/logout`, {
+			method: "POST",
+			headers: {
+				Authorization: `Bearer ${currentToken}`,
+				Accept: "application/json"
+			}
+		});
+	} catch {}
+	setLogout();
+}
 function updateUser(newUserData) {
 	user.set(newUserData);
 }
@@ -52,9 +65,46 @@ var BACKEND_ORIGIN = API_URL.replace(/\/api\/?$/, "");
 * @returns {string}
 */
 function resolveMediaUrl(path) {
-	if (!path) return "";
-	if (/^(https?:)?\/\//i.test(path) || path.startsWith("data:") || path.startsWith("blob:")) return path;
+	if (!path || path === "default.png") return "";
+	if (/^https?:\/\//i.test(path) || path.startsWith("data:image/") || path.startsWith("blob:")) return path;
+	if (/^[a-z][a-z0-9+.-]*:/i.test(path)) return "";
 	return `${BACKEND_ORIGIN}/${String(path).replace(/^\/+/, "")}`;
+}
+/**
+* Formata data YYYY-MM-DD ou ISO em DD/MM/AAAA sem deslocamento de fuso horário (-1 dia no Brasil)
+* @param {string | null | undefined} dateStr
+* @returns {string}
+*/
+function formatDateBR(dateStr) {
+	if (!dateStr) return "-";
+	const match = String(dateStr).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+	if (match) return `${match[3]}/${match[2]}/${match[1]}`;
+	const parsed = new Date(dateStr);
+	return Number.isNaN(parsed.getTime()) ? String(dateStr) : parsed.toLocaleDateString("pt-BR");
+}
+/**
+* Converte string de data no início do dia local (00:00:00.000)
+* @param {string | null | undefined} raw
+* @returns {Date | null}
+*/
+function parseLocalDateStart(raw) {
+	if (!raw) return null;
+	const match = String(raw).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+	if (match) return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 0, 0, 0, 0);
+	const d = new Date(raw);
+	return Number.isNaN(d.getTime()) ? null : d;
+}
+/**
+* Converte string de data no fim do dia local (23:59:59.999)
+* @param {string | null | undefined} raw
+* @returns {Date | null}
+*/
+function parseLocalDateEnd(raw) {
+	if (!raw) return null;
+	const match = String(raw).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+	if (match) return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 23, 59, 59, 999);
+	const d = new Date(raw);
+	return Number.isNaN(d.getTime()) ? null : d;
 }
 /**
 * Formata valor monetário em BRL sem espaços indevidos (ex: "R$ 150,00")
@@ -87,4 +137,4 @@ async function apiFetch(pathOrUrl, options = {}) {
 	return response;
 }
 //#endregion
-export { setLogout as a, user as c, resolveMediaUrl as i, apiFetch as n, token as o, formatCurrency as r, updateUser as s, API_URL as t };
+export { parseLocalDateEnd as a, logoutFromServer as c, user as d, formatDateBR as i, token as l, apiFetch as n, parseLocalDateStart as o, formatCurrency as r, resolveMediaUrl as s, API_URL as t, updateUser as u };

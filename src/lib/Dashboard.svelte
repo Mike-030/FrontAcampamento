@@ -19,7 +19,7 @@
 
     import { onMount, untrack } from "svelte";
     import { browser } from "$app/environment";
-    import { token as auth_token, user as auth_user, setLogout, updateUser } from '$lib/stores/auth.js';
+    import { token as auth_token, user as auth_user, logoutFromServer, updateUser } from '$lib/stores/auth.js';
     import { API_URL, apiFetch, formatCurrency } from '$lib/services/api.js';
     import { goto } from '$app/navigation';
     import { page } from '$app/stores';
@@ -103,13 +103,17 @@
 
     onMount(() => {
         const requestedTab = $page.url.searchParams.get("tab");
+        const requestedSubId = $page.url.searchParams.get("subscription_id");
         const fromRoute = $page.url.searchParams.get("from");
 
         if (fromRoute && fromRoute.startsWith("/")) {
             previousRoute = fromRoute;
         }
 
-        if (requestedTab) {
+        if (requestedTab === "questionnaire" && requestedSubId) {
+            selectedSubscriptionId = Number(requestedSubId) || requestedSubId;
+            activeTab = "questionnaire";
+        } else if (requestedTab) {
             if (requestedTab === "event_form" && isAdmin) {
                 openEventForm();
             } else if (
@@ -866,8 +870,8 @@
         );
     }
 
-    function performLogout() {
-        setLogout();
+    async function performLogout() {
+        await logoutFromServer();
         goto('/');
     }
 </script>
@@ -917,7 +921,8 @@
                 {closeModal}
                 onSubscriptionUpdated={() => fetchSubscriptions()}
                 onCoupleInviteAccepted={(preReg) => {
-                    const { fee, link } = resolvePaymentDetails(preReg.activity, preReg.subscription_type || "Campista");
+                    const activityObj = preReg?.event || preReg?.activity;
+                    const { fee, link } = resolvePaymentDetails(activityObj, preReg?.subscription_type || "Campista");
                     if (fee > 0) {
                         paymentFee = fee;
                         paymentLink = link;

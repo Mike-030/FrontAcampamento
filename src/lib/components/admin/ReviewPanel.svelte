@@ -1,5 +1,5 @@
 <script>
-    import { API_URL } from "$lib/services/api.js";
+    import { API_URL, formatDateBR } from "$lib/services/api.js";
     import { resizableColumns } from "$lib/actions/resizableColumns.js";
     import FormViewerModal from "./FormViewerModal.svelte";
 
@@ -437,9 +437,7 @@
                                 >
                                 <td class="px-6 py-4">
                                     {event.start_date
-                                        ? new Date(
-                                              event.start_date,
-                                          ).toLocaleDateString("pt-BR")
+                                        ? formatDateBR(event.start_date)
                                         : "N/A"}
                                 </td>
                                 <td class="px-6 py-4 text-center font-medium">

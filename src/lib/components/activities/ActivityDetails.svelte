@@ -1,25 +1,71 @@
 <script>
-    import { formatCurrency } from "$lib/services/api.js";
+    import {
+        formatCurrency,
+        formatDateBR,
+        parseLocalDateStart,
+        parseLocalDateEnd,
+    } from "$lib/services/api.js";
 
     let { event, onSubscribe, onBack, showModal = null, isAlreadySubscribed = false } = $props();
 
     let isCamping = $derived(event.activitable_type === "App\\Models\\Camping");
 
+    let availableSectors = $derived(
+        Array.isArray(event.sector_vacancies) && event.sector_vacancies.length > 0
+            ? event.sector_vacancies
+            : event.category?.sectors || [],
+    );
+
     let isCamperOpen = $derived.by(() => {
         if (!isCamping || !event.activitable) return true;
         const now = new Date();
-        const camperStart = event.activitable.camper_registration_start_date ? new Date(event.activitable.camper_registration_start_date) : null;
-        const camperEnd = event.activitable.camper_registration_end_date ? new Date(event.activitable.camper_registration_end_date) : null;
-        return camperStart && camperEnd && now >= camperStart && now <= camperEnd;
+        const rawStart =
+            event.activitable.raffle_camper_subscription_start_date ||
+            event.activitable.camper_registration_start_date;
+        const rawEnd =
+            event.activitable.raffle_camper_subscription_end_date ||
+            event.activitable.camper_registration_end_date;
+        const camperStart = parseLocalDateStart(rawStart);
+        const camperEnd = parseLocalDateEnd(rawEnd);
+        return Boolean(camperStart && camperEnd && now >= camperStart && now <= camperEnd);
     });
 
     let isServoOpen = $derived.by(() => {
         if (!isCamping || !event.activitable) return false;
         const now = new Date();
-        const servantStart = event.activitable.servant_registration_start_date ? new Date(event.activitable.servant_registration_start_date) : null;
-        const servantEnd = event.activitable.servant_registration_end_date ? new Date(event.activitable.servant_registration_end_date) : null;
-        return servantStart && servantEnd && now >= servantStart && now <= servantEnd;
+        const rawStart =
+            event.activitable.raffle_servant_subscription_start_date ||
+            event.activitable.servant_registration_start_date;
+        const rawEnd =
+            event.activitable.raffle_servant_subscription_end_date ||
+            event.activitable.servant_registration_end_date;
+        const servantStart = parseLocalDateStart(rawStart);
+        const servantEnd = parseLocalDateEnd(rawEnd);
+        return Boolean(servantStart && servantEnd && now >= servantStart && now <= servantEnd);
     });
+
+    let isEventOpen = $derived.by(() => {
+        if (isCamping) return true;
+        const now = new Date();
+        const saleStart = parseLocalDateStart(event.activitable?.sale_start_date);
+        if (saleStart && now < saleStart) return false;
+        const maxVacancies = Number(event.total_vacancies || 0);
+        const currentCount = Number(event.pre_registrations_count || 0);
+        if (maxVacancies > 0 && currentCount >= maxVacancies) return false;
+        return true;
+    });
+
+    let validNoticeUrl = $derived(
+        typeof event.activitable?.notice === "string" && /^https?:\/\//i.test(event.activitable.notice.trim())
+            ? event.activitable.notice.trim()
+            : "",
+    );
+
+    let validTermUrl = $derived(
+        typeof event.activitable?.term === "string" && /^https?:\/\//i.test(event.activitable.term.trim())
+            ? event.activitable.term.trim()
+            : "",
+    );
 
     let activeTab = $state("Campista");
 
@@ -165,9 +211,7 @@
                             <span
                                 class="text-text-primary font-black text-sm md:text-base"
                                 >{event.start_date
-                                    ? new Date(event.start_date).toLocaleDateString(
-                                         "pt-BR",
-                                      )
+                                    ? formatDateBR(event.start_date)
                                     : "Não definida"}</span
                             >
                             {#if event.duration_days}
@@ -297,7 +341,7 @@
                             </div>
                         {:else}
                             <!-- Setores (apenas para servos) -->
-                            {#if event.category?.sectors && event.category.sectors.length > 0}
+                            {#if availableSectors.length > 0}
                                 <div class="space-y-4">
                                     <h3 class="text-sm font-bold uppercase tracking-wider text-text-secondary">
                                         Preferência de Setor
@@ -307,8 +351,8 @@
                                             <label for="sector1" class="block text-xs font-bold text-text-secondary mb-1 uppercase tracking-wider">Opção 1 de Setor <span class="text-brand">*</span></label>
                                             <select id="sector1" bind:value={sector1} required class="w-full bg-bg-primary border border-border-ui rounded-xl px-4 py-3 text-sm text-text-primary focus:outline-none focus:border-brand transition-colors">
                                                 <option value="">Selecione...</option>
-                                                {#each event.category.sectors as sector}
-                                                    <option value={sector.id}>{sector.name}</option>
+                                                {#each availableSectors as sector}
+                                                    <option value={sector.id ?? sector.sector_id}>{sector.name}</option>
                                                 {/each}
                                             </select>
                                         </div>
@@ -316,12 +360,16 @@
                                             <label for="sector2" class="block text-xs font-bold text-text-secondary mb-1 uppercase tracking-wider">Opção 2 de Setor <span class="text-brand">*</span></label>
                                             <select id="sector2" bind:value={sector2} required class="w-full bg-bg-primary border border-border-ui rounded-xl px-4 py-3 text-sm text-text-primary focus:outline-none focus:border-brand transition-colors">
                                                 <option value="">Selecione...</option>
-                                                {#each event.category.sectors as sector}
-                                                    <option value={sector.id}>{sector.name}</option>
+                                                {#each availableSectors as sector}
+                                                    <option value={sector.id ?? sector.sector_id}>{sector.name}</option>
                                                 {/each}
                                             </select>
                                         </div>
                                     </div>
+                                </div>
+                            {:else}
+                                <div class="p-4 bg-amber-500/10 border border-amber-500/25 text-amber-600 rounded-xl text-sm font-bold">
+                                    Nenhum setor foi vinculado a esta categoria ainda.
                                 </div>
                             {/if}
                         {/if}
@@ -379,9 +427,9 @@
                 class="pt-8 flex flex-col md:flex-row justify-between items-center gap-6 border-t border-border-ui"
             >
                 <div class="flex flex-row flex-wrap gap-4 w-full md:w-auto">
-                    {#if event.activitable?.notice}
+                    {#if validNoticeUrl}
                         <a
-                            href={event.activitable.notice}
+                            href={validNoticeUrl}
                             target="_blank"
                             rel="noopener noreferrer"
                             class="flex-1 md:flex-none text-center px-6 py-4 bg-bg-primary border border-border-ui text-text-primary rounded-xl text-[10px] md:text-xs font-black uppercase tracking-widest hover:bg-text-primary hover:text-bg-primary transition-all shadow-sm"
@@ -389,9 +437,9 @@
                             Edital
                         </a>
                     {/if}
-                    {#if event.activitable?.term}
+                    {#if validTermUrl}
                         <a
-                            href={event.activitable.term}
+                            href={validTermUrl}
                             target="_blank"
                             rel="noopener noreferrer"
                             class="flex-1 md:flex-none text-center px-6 py-4 bg-bg-primary border border-border-ui text-text-primary rounded-xl text-[10px] md:text-xs font-black uppercase tracking-widest hover:bg-text-primary hover:text-bg-primary transition-all shadow-sm"
@@ -403,13 +451,15 @@
 
                 <button
                     onclick={handleSubscribeClick}
-                    disabled={isAlreadySubscribed || Boolean(event.deleted_at) || (activeTab === 'Servo' && !isServoOpen) || (activeTab === 'Campista' && !isCamperOpen)}
+                    disabled={isAlreadySubscribed || Boolean(event.deleted_at) || (isCamping && activeTab === 'Servo' && (!isServoOpen || availableSectors.length < 2)) || (isCamping && activeTab === 'Campista' && !isCamperOpen) || (!isCamping && !isEventOpen)}
                     class="w-full md:w-auto px-10 py-5 bg-brand text-white rounded-2xl font-black uppercase tracking-widest hover:-translate-y-1 hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-3 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:brightness-100 cursor-pointer"
                 >
                     {#if isAlreadySubscribed}
                         Você já está inscrito
                     {:else if event.deleted_at}
                         Atividade Desabilitada
+                    {:else if !isCamping && !isEventOpen}
+                        Inscrições Indisponíveis
                     {:else}
                         Se Inscrever
                     {/if}

@@ -94,6 +94,24 @@ export function setLogout() {
 	}
 }
 
+export async function logoutFromServer() {
+	const currentToken = get(token);
+	if (currentToken) {
+		try {
+			await fetch(`${API_URL}/v1/logout`, {
+				method: 'POST',
+				headers: {
+					Authorization: `Bearer ${currentToken}`,
+					Accept: 'application/json',
+				},
+			});
+		} catch {
+			// Segue com logout local mesmo se offline
+		}
+	}
+	setLogout();
+}
+
 export function updateUser(newUserData) {
 	user.set(newUserData);
 	if (browser) {

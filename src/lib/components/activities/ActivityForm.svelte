@@ -685,7 +685,16 @@
 
     $effect(() => {
         if (activityType === "App\\Models\\Camping" && formData.category_id) {
-            fetchSectors(formData.category_id);
+            if (
+                event &&
+                String(formData.category_id) === String(event.category_id) &&
+                Array.isArray(event.sector_vacancies) &&
+                event.sector_vacancies.length > 0
+            ) {
+                sectorVacancies = event.sector_vacancies.map((sv) => ({ ...sv }));
+            } else {
+                fetchSectors(formData.category_id);
+            }
         }
     });
 
@@ -751,6 +760,7 @@
                     ? campingData
                     : eventData;
 
+            /** @type {Record<string, any>} */
             const payload = {
                 ...formData,
                 activitable_type: activityType,
@@ -759,6 +769,16 @@
                     ? formData.start_date.replace("T", " ") + ":00"
                     : formData.start_date + " 00:00:00",
             };
+
+            if (
+                activityType === "App\\Models\\Camping" &&
+                sectorVacancies.length > 0
+            ) {
+                payload.sector_vacancies = sectorVacancies.map((sv) => ({
+                    sector_id: Number(sv.id ?? sv.sector_id),
+                    base_vacancies: Number(sv.base_vacancies ?? 0),
+                }));
+            }
 
             const method = isEditing ? "PUT" : "POST";
             const url = isEditing
@@ -781,39 +801,6 @@
                     ? Object.values(data.errors)[0]?.[0]
                     : data.message;
                 throw new Error(firstErr || "Erro ao salvar a atividade.");
-            }
-
-            // Save sector vacancies if camping
-            if (
-                activityType === "App\\Models\\Camping" &&
-                sectorVacancies.length > 0
-            ) {
-                const sectorResponses = await Promise.all(
-                    sectorVacancies.map((sv) => {
-                        const sectorId = sv.id ?? sv.sector_id;
-                        const vacancies = Number(sv.base_vacancies ?? 0);
-                        return fetch(
-                            `${API_URL}/v1/categories/${formData.category_id}/sectors/${sectorId}`,
-                            {
-                                method: "PUT",
-                                headers: {
-                                    Authorization: `Bearer ${token}`,
-                                    "Content-Type": "application/json",
-                                    Accept: "application/json",
-                                },
-                                body: JSON.stringify({
-                                    base_vacancies: vacancies,
-                                    raffle_vacancies: vacancies,
-                                }),
-                            },
-                        );
-                    }),
-                );
-                if (sectorResponses.some((r) => !r.ok)) {
-                    throw new Error(
-                        "Atividade salva, mas houve erro ao atualizar as vagas de um ou mais setores.",
-                    );
-                }
             }
 
             onSaveSuccess();

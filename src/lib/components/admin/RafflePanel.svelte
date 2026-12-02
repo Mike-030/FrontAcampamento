@@ -1,5 +1,5 @@
 <script>
-    import { API_URL } from "$lib/services/api.js";
+    import { API_URL, formatDateBR, parseLocalDateStart } from "$lib/services/api.js";
     import { resizableColumns } from "$lib/actions/resizableColumns.js";
 
     let { token, isAdmin = false, showModal = null, closeModal = null } = $props();
@@ -165,17 +165,14 @@
     /** @param {string | null} dateStr */
     function isDateReached(dateStr) {
         if (!dateStr) return false;
-        return new Date() >= new Date(dateStr);
+        const target = parseLocalDateStart(dateStr);
+        return target ? new Date() >= target : false;
     }
 
     /** @param {string | null} dateStr */
     function formatDate(dateStr) {
         if (!dateStr) return "Não definida";
-        return new Date(dateStr).toLocaleDateString("pt-BR", {
-            day: "2-digit",
-            month: "2-digit",
-            year: "numeric",
-        });
+        return formatDateBR(dateStr);
     }
 
     /** @param {string | null} dateStr */
@@ -285,7 +282,7 @@
                                         {sector.selected}/{sector.vacancies} vagas
                                     </p>
                                     <p class="text-text-secondary mt-1">
-                                        {sector.subscribers} inscritos
+                                        {sector.subscribers ?? ((sector.subscribers_1st_pref || 0) + (sector.subscribers_2nd_pref || 0))} inscritos
                                     </p>
                                 </div>
                             {/each}

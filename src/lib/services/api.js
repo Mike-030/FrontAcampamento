@@ -12,12 +12,60 @@ export const BACKEND_ORIGIN = API_URL.replace(/\/api\/?$/, '');
  * @returns {string}
  */
 export function resolveMediaUrl(path) {
-	if (!path) return '';
-	if (/^(https?:)?\/\//i.test(path) || path.startsWith('data:') || path.startsWith('blob:')) {
+	if (!path || path === 'default.png') return '';
+	if (/^https?:\/\//i.test(path) || path.startsWith('data:image/') || path.startsWith('blob:')) {
 		return path;
+	}
+	if (/^[a-z][a-z0-9+.-]*:/i.test(path)) {
+		return '';
 	}
 	const cleanPath = String(path).replace(/^\/+/, '');
 	return `${BACKEND_ORIGIN}/${cleanPath}`;
+}
+
+/**
+ * Formata data YYYY-MM-DD ou ISO em DD/MM/AAAA sem deslocamento de fuso horário (-1 dia no Brasil)
+ * @param {string | null | undefined} dateStr
+ * @returns {string}
+ */
+export function formatDateBR(dateStr) {
+	if (!dateStr) return '-';
+	const match = String(dateStr).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+	if (match) {
+		return `${match[3]}/${match[2]}/${match[1]}`;
+	}
+	const parsed = new Date(dateStr);
+	return Number.isNaN(parsed.getTime()) ? String(dateStr) : parsed.toLocaleDateString('pt-BR');
+}
+
+/**
+ * Converte string de data no início do dia local (00:00:00.000)
+ * @param {string | null | undefined} raw
+ * @returns {Date | null}
+ */
+export function parseLocalDateStart(raw) {
+	if (!raw) return null;
+	const match = String(raw).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+	if (match) {
+		return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 0, 0, 0, 0);
+	}
+	const d = new Date(raw);
+	return Number.isNaN(d.getTime()) ? null : d;
+}
+
+/**
+ * Converte string de data no fim do dia local (23:59:59.999)
+ * @param {string | null | undefined} raw
+ * @returns {Date | null}
+ */
+export function parseLocalDateEnd(raw) {
+	if (!raw) return null;
+	const match = String(raw).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+	if (match) {
+		return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 23, 59, 59, 999);
+	}
+	const d = new Date(raw);
+	return Number.isNaN(d.getTime()) ? null : d;
 }
 
 /**

@@ -1,5 +1,5 @@
 import "./internal2.js";
-import { $ as hydration_mismatch, A as active_effect, B as init_operations, E as is_passive_event, F as component_root, G as component_context, H as set, I as clear_text_content, J as async_mode_flag, K as pop, L as create_text, M as get, N as set_active_effect, P as set_active_reaction, Q as set_hydrating, R as get_first_child, S as getAbortSignal, U as boundary, V as mutable_source, W as flushSync, X as hydrating, Y as hydrate_node, Z as set_hydrate_node, _ as setContext, at as LEGACY_PROPS, b as hydratable_serialization_failed, ct as define_property, f as get_render_context, g as hasContext, h as getContext, i as derived, it as experimental_async_required, j as active_reaction, lt as noop, m as getAllContexts, nt as HYDRATION_ERROR, p as createContext, q as push, rt as hydration_failed, s as render, st as array_from, ut as run, v as ssr_context, x as lifecycle_function_unavailable, z as get_next_sibling } from "./server.js";
+import { A as active_reaction, B as mutable_source, F as clear_text_content, G as pop, H as boundary, I as create_text, J as hydrate_node, K as push, L as get_first_child, M as set_active_effect, N as set_active_reaction, P as component_root, Q as hydration_mismatch, R as get_next_sibling, S as getAbortSignal, T as is_passive_event, U as flushSync, V as set, W as component_context, X as set_hydrate_node, Y as hydrating, Z as set_hydrating, _ as setContext, b as hydratable_serialization_failed, ct as noop, f as get_render_context, g as hasContext, h as getContext, i as derived, it as LEGACY_PROPS, j as get, k as active_effect, lt as run, m as getAllContexts, nt as hydration_failed, ot as array_from, p as createContext, q as async_mode_flag, rt as experimental_async_required, s as render, st as define_property, tt as HYDRATION_ERROR, v as ssr_context, x as lifecycle_function_unavailable, z as init_operations } from "./server.js";
 import * as devalue from "devalue";
 //#region \0rolldown/runtime.js
 var __defProp = Object.defineProperty;
@@ -703,7 +703,7 @@ var options = {
 		app: ({ head, body, assets, nonce, env }) => "<!DOCTYPE html>\n<html lang=\"en\">\n	<head>\n		<meta charset=\"utf-8\" />\n		<link rel=\"icon\" type=\"image/svg+xml\" href=\"" + assets + "/vite.svg\" />\n		<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" />\n		" + head + "\n	</head>\n	<body data-sveltekit-preload-data=\"hover\">\n		<div style=\"display: contents\">" + body + "</div>\n	</body>\n</html>\n",
 		error: error_template_default
 	},
-	version_hash: "1s5gbll"
+	version_hash: "g0nhr3"
 };
 async function get_hooks() {
 	let handle;
