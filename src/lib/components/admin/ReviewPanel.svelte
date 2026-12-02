@@ -1,30 +1,58 @@
 <script>
     import { API_URL } from "$lib/services/api.js";
-    import { onMount } from "svelte";
     import { resizableColumns } from "$lib/actions/resizableColumns.js";
+    import FormViewerModal from "./FormViewerModal.svelte";
 
-    let { token, events = [], showModal, closeModal } = $props();
+    let {
+        token,
+        events = [],
+        fetchEvents = null,
+        currentPage = 1,
+        totalPages = 1,
+        showModal,
+        closeModal,
+    } = $props();
 
-    let selectedEventId = $state("");
+    // Lista de atividades (apenas Acampamentos)
+    let eventSearchQuery = $state("");
+    let campingEvents = $derived(
+        events.filter((e) => {
+            if (e.activitable_type !== "App\\Models\\Camping") return false;
+            if (
+                eventSearchQuery.trim() &&
+                !String(e.name || "")
+                    .toLowerCase()
+                    .includes(eventSearchQuery.trim().toLowerCase())
+            ) {
+                return false;
+            }
+            return true;
+        }),
+    );
+
+    // Visualização de formulários da atividade selecionada
+    let isViewingForms = $state(false);
+    /** @type {any} */
+    let selectedEvent = $state(null);
+    /** @type {any[]} */
     let campers = $state([]);
-    let loading = $state(false);
-    let currentPage = $state(1);
-    let totalPages = $state(1);
-
+    let loadingCampers = $state(false);
+    let campersCurrentPage = $state(1);
+    let campersTotalPages = $state(1);
     let camperSearchTerm = $state("");
 
-    // Dropdown state
-    let eventSearchTerm = $state("");
-    let showEventDropdown = $state(false);
-    let filteredEvents = $derived(events.filter(e => e.name.toLowerCase().includes(eventSearchTerm.toLowerCase())));
-
-    // Modal state for viewing form
+    // Modal compartilhado de visualização / devolução de formulário
+    /** @type {any} */
     let viewingCamper = $state(null);
     let showFormModal = $state(false);
 
     /** @type {{ show: boolean, type: string, message: string }} */
     let notification = $state({ show: false, type: "", message: "" });
 
+    /**
+     * @param {string} type
+     * @param {string} message
+     */
     function showNotification(type, message) {
         if (type === "error" && showModal) {
             showModal("error", message);
@@ -36,17 +64,47 @@
         }, 3000);
     }
 
-    async function fetchCampers(page = 1, searchQuery = "") {
-        if (!selectedEventId) {
+    /** @param {any} event */
+    function openFormsList(event) {
+        selectedEvent = event;
+        isViewingForms = true;
+        camperSearchTerm = "";
+        campersCurrentPage = 1;
+        fetchCampers(1, "", event.id);
+    }
+
+    function closeFormsList() {
+        isViewingForms = false;
+        selectedEvent = null;
+        campers = [];
+        camperSearchTerm = "";
+        campersCurrentPage = 1;
+        campersTotalPages = 1;
+    }
+
+    /**
+     * @param {number} [page]
+     * @param {string} [searchQuery]
+     * @param {number|string|null} [activityIdOverride]
+     */
+    async function fetchCampers(
+        page = 1,
+        searchQuery = camperSearchTerm,
+        activityIdOverride = null,
+    ) {
+        const activityId = activityIdOverride ?? selectedEvent?.id;
+        if (!activityId) {
             campers = [];
             return;
         }
+
         try {
-            loading = true;
-            let url = `${API_URL}/v1/reviews?activity_id=${selectedEventId}&page=${page}`;
+            loadingCampers = true;
+            let url = `${API_URL}/v1/reviews?activity_id=${activityId}&page=${page}`;
             if (searchQuery.trim()) {
                 url += `&search=${encodeURIComponent(searchQuery.trim())}`;
             }
+
             const res = await fetch(url, {
                 headers: {
                     Authorization: `Bearer ${token}`,
@@ -56,19 +114,27 @@
             if (res.ok) {
                 const data = await res.json();
                 campers = data.data || [];
-                currentPage = data.current_page || 1;
-                totalPages = data.last_page || 1;
+                campersCurrentPage = data.current_page || 1;
+                campersTotalPages = data.last_page || 1;
             } else {
-                showNotification("error", "Erro ao buscar inscrições.");
+                const errData = await res.json().catch(() => ({}));
+                showNotification(
+                    "error",
+                    errData.message || "Erro ao buscar formulários da atividade.",
+                );
             }
         } catch (err) {
             console.error(err);
-            showNotification("error", "Erro de conexão.");
+            showNotification(
+                "error",
+                "Não foi possível conectar com o servidor para carregar os formulários.",
+            );
         } finally {
-            loading = false;
+            loadingCampers = false;
         }
     }
 
+    /** @param {any} camper */
     function viewForm(camper) {
         viewingCamper = camper;
         showFormModal = true;
@@ -79,315 +145,387 @@
         viewingCamper = null;
     }
 
-    function requestApproveRegistration(camperId) {
-        if (showModal) {
-            showModal(
-               "confirm", "Tem certeza que deseja aprovar esta inscrição? ",
-                () => {
-                    closeModal();
-                    performApproveRegistration(camperId);
-                }
-            );
-        } else {
-            if (confirm("Tem certeza que deseja aprovar esta inscrição? ")) {
-                performApproveRegistration(camperId);
-            }
-        }
-    }
-
-    async function performApproveRegistration(camperId) {
-        try {
-            const res = await fetch(`${API_URL}/v1/reviews/${camperId}/approve`, {
-                method: "POST",
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                    Accept: "application/json",
-                },
-            });
-            if (res.ok) {
-                showNotification("success", "Inscrição aprovada com sucesso!");
-                fetchCampers();
-            } else {
-                const errData = await res.json().catch(() => ({}));
-                showNotification("error", errData.message || "Erro ao aprovar inscrição.");
-            }
-        } catch (err) {
-            console.error(err);
-            showNotification("error", "Erro de conexão.");
-        }
-    }
-
-    function requestRejectRegistration(camperId) {
-        if (showModal) {
-            showModal(
-               "confirm", "Tem certeza que deseja REJEITAR esta inscrição? Esta ação é irreversível.",
-                () => {
-                    closeModal();
-                    performRejectRegistration(camperId);
-                }
-            );
-        } else {
-            if (confirm("Tem certeza que deseja REJEITAR esta inscrição? Esta ação é irreversível.")) {
-                performRejectRegistration(camperId);
-            }
-        }
-    }
-
-    async function performRejectRegistration(camperId) {
-        try {
-            const res = await fetch(`${API_URL}/v1/reviews/${camperId}/reject`, {
-                method: "POST",
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                    Accept: "application/json",
-                },
-            });
-            if (res.ok) {
-                showNotification("success", "Inscrição rejeitada.");
-                fetchCampers();
-            } else {
-                const errData = await res.json().catch(() => ({}));
-                showNotification("error", errData.message || "Erro ao rejeitar inscrição.");
-            }
-        } catch (err) {
-            console.error(err);
-            showNotification("error", "Erro de conexão.");
+    function handleSearchEvents() {
+        if (fetchEvents) {
+            fetchEvents(1, eventSearchQuery);
         }
     }
 </script>
 
-<div class="space-y-8">
-    <div class="flex items-center justify-between flex-wrap gap-4 mb-6">
-        <h2 class="text-3xl font-black mb-6">Aprovação de Inscrições</h2>
-    </div>
-
-    {#if notification.show}
-        <div class="p-4 rounded-xl border font-medium text-sm {notification.type === 'success' ? 'bg-green-500/10 border-green-500/20 text-green-500' : 'bg-red-500/10 border-red-500/20 text-red-500'}">
-            {notification.message}
-        </div>
-    {/if}
-
-    <div class="bg-bg-secondary border border-border-ui rounded-[2rem] p-6 shadow-xl">
-        <div class="max-w-md mb-8 relative">
-            <span class="block text-sm font-bold text-text-secondary mb-2 uppercase tracking-wider">
-                Selecione a Atividade
-            </span>
-            
-            <div class="relative z-[10]">
-                <button
-                    type="button"
-                    onclick={() => showEventDropdown = !showEventDropdown}
-                    class="w-full bg-bg-primary border border-border-ui rounded-xl px-4 py-3 text-left focus:outline-none focus:border-brand transition-colors flex justify-between items-center"
-                >
-                    <span class={selectedEventId ? 'text-text-primary font-bold' : 'text-text-secondary'}>
-                        {selectedEventId ? events.find(e => e.id === selectedEventId)?.name : "Pesquisar e selecionar..."}
-                    </span>
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-text-secondary transition-transform {showEventDropdown ? 'rotate-180' : ''}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                    </svg>
-                </button>
-
-                {#if showEventDropdown}
-                    <div class="absolute w-full mt-2 bg-bg-primary border border-border-ui rounded-xl shadow-2xl overflow-hidden">
-                        <div class="p-3 border-b border-border-ui bg-bg-secondary sticky top-0">
-                            <div class="relative">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                                </svg>
-                                <input
-                                    type="text"
-                                    bind:value={eventSearchTerm}
-                                    placeholder="Buscar atividade..."
-                                    class="w-full pl-10 pr-4 py-2 bg-bg-primary border border-border-ui rounded-lg text-sm text-text-primary focus:outline-none focus:border-brand transition-colors"
-                                />
-                            </div>
-                        </div>
-                        <ul class="max-h-60 overflow-y-auto">
-                            {#each filteredEvents as event}
-                                <li>
-                                    <button
-                                        type="button"
-                                        onclick={() => {
-                                            selectedEventId = event.id;
-                                            showEventDropdown = false;
-                                            eventSearchTerm = "";
-                                            fetchCampers();
-                                        }}
-                                        class="w-full text-left px-4 py-3 hover:bg-brand/10 transition-colors {selectedEventId === event.id ? 'bg-brand/5 text-brand font-bold border-l-4 border-brand' : 'text-text-primary border-l-4 border-transparent'}"
-                                    >
-                                        {event.name}
-                                    </button>
-                                </li>
-                            {:else}
-                                <li class="px-4 py-4 text-text-secondary text-sm text-center font-medium">Nenhuma atividade encontrada</li>
-                            {/each}
-                        </ul>
-                    </div>
-                {/if}
-            </div>
-
-            <!-- Overlay invisível para fechar o dropdown ao clicar fora -->
-            {#if showEventDropdown}
-                <div
-                    role="presentation"
-                    class="fixed inset-0 z-[9]"
-                    onclick={() => {showEventDropdown = false; eventSearchTerm = "";}}
-                ></div>
-            {/if}
-        </div>
-
-        {#if loading}
-            <div class="flex justify-center items-center py-12">
-                <div class="w-10 h-10 border-4 border-brand border-t-transparent rounded-full animate-spin"></div>
-            </div>
-        {:else if selectedEventId}
-            <div class="mb-6 flex gap-4 items-center">
-                <input
-                    type="text"
-                    bind:value={camperSearchTerm}
-                    onkeydown={(e) => { if (e.key === 'Enter') fetchCampers(1, camperSearchTerm); }}
-                    placeholder="Pesquisar campista por nome, email ou CPF..."
-                    class="w-full bg-bg-secondary border-2 border-border-ui text-text-primary p-4 rounded-2xl focus:border-brand transition-all outline-none"
-                />
-                <button
-                    onclick={() => fetchCampers(1, camperSearchTerm)}
-                    class="px-8 py-4 bg-brand text-white rounded-2xl font-bold hover:brightness-110 transition-all shrink-0"
-                >
-                    Buscar
-                </button>
-            </div>
-            
-            {#if campers.length === 0}
-                <div class="text-center p-12 border border-dashed border-border-ui rounded-xl">
-                    <p class="text-text-secondary font-bold">Não há inscrições aguardando aprovação para esta atividade.</p>
-                </div>
-            {:else}
-                <div class="overflow-x-auto">
-                    <table
-                        use:resizableColumns
-                        class="w-full text-left border-collapse"
-                    >
-                        <thead>
-                            <tr class="border-b-2 border-border-ui">
-                                <th class="py-4 px-4 font-bold text-text-secondary uppercase tracking-wider text-xs">Campista</th>
-                                <th class="py-4 px-4 font-bold text-text-secondary uppercase tracking-wider text-xs">CPF</th>
-                                <th class="py-4 px-4 font-bold text-text-secondary uppercase tracking-wider text-xs text-right">Ações</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {#each campers as camper}
-                                <tr class="border-b border-border-ui hover:bg-bg-primary/50 transition-colors">
-                                    <td class="py-4 px-4">
-                                        <p class="font-bold text-text-primary">{camper.user?.name || "Desconhecido"}</p>
-                                        <p class="text-xs text-text-secondary">{camper.user?.email}</p>
-                                    </td>
-                                    <td class="py-4 px-4 text-text-secondary">
-                                        {camper.user?.masked_cpf || camper.user?.cpf || 'Não informado'}
-                                    </td>
-                                    <td class="py-4 px-4 text-right">
-                                        <div class="flex items-center justify-end gap-2">
-                                            <button
-                                                onclick={() => viewForm(camper)}
-                                                class="px-4 py-2 bg-text-primary/5 text-text-primary rounded-lg font-bold hover:bg-text-primary/10 transition-colors text-sm"
-                                            >
-                                                Visualizar Formulário
-                                            </button>
-                                            {#if camper.camping_pre_registration?.is_approved || camper.campingPreRegistration?.is_approved}
-                                                <button
-                                                    disabled
-                                                    class="px-4 py-2 bg-green-500/50 text-white rounded-lg font-bold cursor-not-allowed text-sm"
-                                                >
-                                                    Aprovado
-                                                </button>
-                                            {:else}
-                                                <button
-                                                    onclick={() => requestApproveRegistration(camper.id)}
-                                                    class="px-4 py-2 bg-green-500 text-white rounded-lg font-bold hover:brightness-110 transition-colors text-sm"
-                                                >
-                                                    Aprovar
-                                                </button>
-                                            {/if}
-                                            <button
-                                                onclick={() => requestRejectRegistration(camper.id)}
-                                                class="px-4 py-2 bg-red-500 text-white rounded-lg font-bold hover:brightness-110 transition-colors text-sm"
-                                            >
-                                                Rejeitar
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-                            {/each}
-                        </tbody>
-                    </table>
-                </div>
-
-                <div class="flex justify-between items-center mt-6">
-                    <button
-                        disabled={currentPage === 1}
-                        onclick={() => fetchCampers(currentPage - 1, camperSearchTerm)}
-                        class="px-6 py-2 bg-bg-secondary border border-border-ui text-text-primary rounded-xl font-bold disabled:opacity-50 hover:bg-border-ui transition-all cursor-pointer disabled:cursor-not-allowed"
-                    >
-                        Página Anterior
-                    </button>
-                    <span class="text-sm font-bold text-text-secondary">Página {currentPage} de {totalPages}</span>
-                    <button
-                        disabled={currentPage === totalPages}
-                        onclick={() => fetchCampers(currentPage + 1, camperSearchTerm)}
-                        class="px-6 py-2 bg-brand text-white rounded-xl font-bold disabled:opacity-50 hover:brightness-110 transition-all cursor-pointer disabled:cursor-not-allowed"
-                    >
-                        Próxima Página
-                    </button>
-                </div>
-            {/if}
-        {/if}
-    </div>
-</div>
-
-<!-- Modal Visualizar Formulário -->
-{#if showFormModal && viewingCamper}
-    <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-        <div class="bg-bg-secondary w-full max-w-3xl max-h-[90vh] rounded-[2rem] shadow-2xl overflow-hidden flex flex-col border border-border-ui">
-            <div class="p-6 border-b border-border-ui flex items-center justify-between bg-bg-primary/50">
-                <div>
-                    <h3 class="text-2xl font-black text-text-primary">
-                        Formulário de {viewingCamper.user?.name}
-                    </h3>
-                    <p class="text-text-secondary text-sm font-medium mt-1">Revise as respostas enviadas pelo campista antes de aprovar.</p>
-                </div>
-                <button
-                    onclick={closeFormModal}
-                    aria-label="Fechar formulário"
-                    class="p-2 text-text-secondary hover:text-red-500 hover:bg-red-500/10 rounded-xl transition-colors"
-                >
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-                </button>
-            </div>
-
-            <div class="p-6 overflow-y-auto flex-1 bg-bg-primary">
-                {#if viewingCamper.answers && viewingCamper.answers.length > 0}
-                    <div class="space-y-6">
-                        {#each viewingCamper.answers as answer}
-                            <div class="bg-bg-secondary p-5 rounded-2xl border border-border-ui">
-                                <p class="text-sm font-black text-brand mb-2">{answer.question?.text || "Pergunta não encontrada"}</p>
-                                <p class="text-text-primary whitespace-pre-wrap">{answer.answer}</p>
-                            </div>
-                        {/each}
-                    </div>
-                {:else}
-                    <div class="text-center p-12">
-                        <p class="text-text-secondary font-bold">Nenhuma resposta encontrada.</p>
-                    </div>
-                {/if}
-            </div>
-
-            <div class="p-6 border-t border-border-ui bg-bg-secondary flex justify-end gap-3">
-                <button
-                    onclick={closeFormModal}
-                    class="px-6 py-3 bg-bg-primary text-text-secondary font-bold rounded-xl border border-border-ui hover:bg-text-primary/5 transition-colors"
-                >
-                    Fechar
-                </button>
-            </div>
-        </div>
+{#if notification.show}
+    <div
+        class="mb-6 p-4 rounded-xl border font-medium text-sm {notification.type ===
+        'success'
+            ? 'bg-green-500/10 border-green-500/20 text-green-500'
+            : 'bg-red-500/10 border-red-500/20 text-red-500'}"
+    >
+        {notification.message}
     </div>
 {/if}
+
+{#if isViewingForms && selectedEvent}
+    <div class="mb-6">
+        <button
+            type="button"
+            onclick={closeFormsList}
+            class="mb-4 flex items-center gap-2 text-text-secondary hover:text-brand font-bold transition-colors cursor-pointer"
+        >
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"><path d="m15 18-6-6 6-6" /></svg
+            >
+            Voltar para a Lista
+        </button>
+    </div>
+
+    <div
+        class="bg-bg-secondary border border-border-ui rounded-[2.5rem] p-8 shadow-xl"
+    >
+        <div>
+            <h3 class="text-2xl font-black mb-6">
+                Formulários da Atividade: {selectedEvent.name}
+            </h3>
+        </div>
+
+        <div class="mb-6 flex gap-4 items-center">
+            <input
+                type="text"
+                bind:value={camperSearchTerm}
+                onkeydown={(e) => {
+                    if (e.key === "Enter") fetchCampers(1, camperSearchTerm);
+                }}
+                placeholder="Pesquisar campista por nome, email ou CPF..."
+                class="w-full bg-bg-primary border-2 border-border-ui text-text-primary p-4 rounded-2xl focus:border-brand transition-all outline-none"
+            />
+            <button
+                type="button"
+                onclick={() => fetchCampers(1, camperSearchTerm)}
+                class="px-8 py-4 bg-brand text-white rounded-2xl font-bold hover:brightness-110 transition-all shrink-0 cursor-pointer"
+            >
+                Buscar
+            </button>
+        </div>
+
+        {#if loadingCampers}
+            <div class="flex justify-center items-center py-12">
+                <div
+                    class="w-10 h-10 border-4 border-brand border-t-transparent rounded-full animate-spin"
+                ></div>
+            </div>
+        {:else if campers.length === 0}
+            <div
+                class="text-center py-12 bg-bg-secondary/30 rounded-[2rem] border-2 border-dashed border-border-ui uppercase tracking-widest"
+            >
+                <p class="text-text-secondary text-xs font-bold">
+                    Nenhum formulário enviado para esta atividade.
+                </p>
+            </div>
+        {:else}
+            <div class="overflow-x-auto">
+                <table
+                    use:resizableColumns
+                    class="w-full text-left text-sm text-text-primary"
+                >
+                    <thead
+                        class="text-xs uppercase bg-bg-primary border-b border-border-ui"
+                    >
+                        <tr>
+                            <th class="px-6 py-4 font-bold text-text-secondary"
+                                >Nome</th
+                            >
+                            <th class="px-6 py-4 font-bold text-text-secondary"
+                                >Email</th
+                            >
+                            <th class="px-6 py-4 font-bold text-text-secondary"
+                                >CPF</th
+                            >
+                            <th
+                                class="px-6 py-4 font-bold text-text-secondary text-right"
+                                >Ações</th
+                            >
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {#each campers as camper}
+                            <tr
+                                class="border-b border-border-ui hover:bg-bg-primary/50 transition-colors"
+                            >
+                                <td class="px-6 py-4 font-medium"
+                                    >{camper.user?.name || "-"}</td
+                                >
+                                <td class="px-6 py-4 text-text-secondary"
+                                    >{camper.user?.email || "-"}</td
+                                >
+                                <td class="px-6 py-4"
+                                    >{camper.user?.masked_cpf ||
+                                        camper.user?.cpf ||
+                                        "-"}</td
+                                >
+                                <td class="px-6 py-4">
+                                    <div
+                                        class="flex flex-wrap justify-end gap-2"
+                                    >
+                                        <button
+                                            type="button"
+                                            onclick={() => viewForm(camper)}
+                                            class="p-2 bg-text-primary/5 text-brand rounded-lg hover:bg-brand/10 transition-colors text-sm font-bold flex items-center gap-2 cursor-pointer"
+                                            title="Ver Formulário"
+                                        >
+                                            <svg
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                width="16"
+                                                height="16"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2.5"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                                ><path
+                                                    d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                                                /><polyline
+                                                    points="14 2 14 8 20 8"
+                                                /><line
+                                                    x1="16"
+                                                    y1="13"
+                                                    x2="8"
+                                                    y2="13"
+                                                /><line
+                                                    x1="16"
+                                                    y1="17"
+                                                    x2="8"
+                                                    y2="17"
+                                                /><polyline
+                                                    points="10 9 9 9 8 9"
+                                                /></svg
+                                            >
+                                            Ver Formulário
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        {/each}
+                    </tbody>
+                </table>
+            </div>
+
+            <div
+                class="p-6 border-t border-border-ui bg-bg-secondary flex justify-between items-center gap-3 mt-4"
+            >
+                <button
+                    type="button"
+                    disabled={campersCurrentPage === 1}
+                    onclick={() =>
+                        fetchCampers(campersCurrentPage - 1, camperSearchTerm)}
+                    class="px-6 py-2 bg-bg-secondary border border-border-ui text-text-primary rounded-xl font-bold disabled:opacity-50 hover:bg-border-ui transition-all cursor-pointer disabled:cursor-not-allowed"
+                >
+                    Página Anterior
+                </button>
+                <span class="text-sm font-bold text-text-secondary"
+                    >Página {campersCurrentPage} de {campersTotalPages}</span
+                >
+                <button
+                    type="button"
+                    disabled={campersCurrentPage === campersTotalPages}
+                    onclick={() =>
+                        fetchCampers(campersCurrentPage + 1, camperSearchTerm)}
+                    class="px-6 py-2 bg-brand text-white rounded-xl font-bold disabled:opacity-50 hover:brightness-110 transition-all cursor-pointer disabled:cursor-not-allowed"
+                >
+                    Próxima Página
+                </button>
+                <div class="flex-grow flex justify-end">
+                    <button
+                        type="button"
+                        onclick={closeFormsList}
+                        class="px-6 py-2 border border-border-ui text-text-primary rounded-xl font-bold hover:bg-text-primary/5 transition-all cursor-pointer"
+                    >
+                        Fechar
+                    </button>
+                </div>
+            </div>
+        {/if}
+    </div>
+{:else}
+    <h2 class="text-3xl font-black mb-6">Formulários de Inscrição</h2>
+    <div class="mb-6 flex gap-4 items-center">
+        <input
+            type="text"
+            bind:value={eventSearchQuery}
+            onkeydown={(e) => {
+                if (e.key === "Enter") handleSearchEvents();
+            }}
+            placeholder="Pesquisar por nome do acampamento..."
+            class="w-full bg-bg-secondary border-2 border-border-ui text-text-primary p-4 rounded-2xl focus:border-brand transition-all outline-none"
+        />
+        <button
+            type="button"
+            onclick={handleSearchEvents}
+            class="px-8 py-4 bg-brand text-white rounded-2xl font-bold hover:brightness-110 transition-all shrink-0 cursor-pointer"
+        >
+            Buscar
+        </button>
+    </div>
+
+    {#if events.length === 0}
+        <div
+            class="text-center py-24 bg-bg-secondary/30 rounded-[3rem] border-2 border-dashed border-border-ui uppercase tracking-widest"
+        >
+            <p class="text-text-secondary text-xs font-bold mb-6">
+                Nenhum acampamento cadastrado.
+            </p>
+            {#if fetchEvents}
+                <button
+                    type="button"
+                    onclick={() => fetchEvents(1)}
+                    class="px-5 py-2 bg-text-primary text-bg-primary rounded-full text-[10px] font-bold hover:bg-brand hover:text-white transition-all cursor-pointer"
+                >
+                    Recarregar
+                </button>
+            {/if}
+        </div>
+    {:else if campingEvents.length === 0}
+        <div
+            class="text-center py-24 bg-bg-secondary/30 rounded-[3rem] border-2 border-dashed border-border-ui uppercase tracking-widest"
+        >
+            <p class="text-text-secondary text-xs font-bold mb-6">
+                Nenhum acampamento corresponde à pesquisa.
+            </p>
+        </div>
+    {:else}
+        <div
+            class="bg-bg-secondary border border-border-ui rounded-[2rem] overflow-hidden shadow-xl"
+        >
+            <div class="overflow-x-auto">
+                <table
+                    use:resizableColumns
+                    class="w-full text-left text-sm text-text-primary"
+                >
+                    <thead
+                        class="text-xs uppercase bg-bg-primary border-b border-border-ui"
+                    >
+                        <tr>
+                            <th class="px-6 py-4 font-bold text-text-secondary"
+                                >Nome</th
+                            >
+                            <th class="px-6 py-4 font-bold text-text-secondary"
+                                >Data Início</th
+                            >
+                            <th
+                                class="px-6 py-4 font-bold text-text-secondary text-center"
+                                >Inscritos</th
+                            >
+                            <th
+                                class="px-6 py-4 font-bold text-text-secondary text-right"
+                                >Ações</th
+                            >
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {#each campingEvents as event}
+                            <tr
+                                class="border-b border-border-ui hover:bg-bg-primary/50 transition-colors"
+                            >
+                                <td class="px-6 py-4 font-medium"
+                                    >{event.name}</td
+                                >
+                                <td class="px-6 py-4">
+                                    {event.start_date
+                                        ? new Date(
+                                              event.start_date,
+                                          ).toLocaleDateString("pt-BR")
+                                        : "N/A"}
+                                </td>
+                                <td class="px-6 py-4 text-center font-medium">
+                                    {event.pre_registrations_count || 0}
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div
+                                        class="flex flex-wrap justify-end gap-2"
+                                    >
+                                        <button
+                                            type="button"
+                                            onclick={() => openFormsList(event)}
+                                            class="px-4 py-2 bg-text-primary/5 text-brand rounded-lg hover:bg-brand/10 transition-colors text-sm font-bold flex items-center gap-2 cursor-pointer"
+                                            title="Visualizar Formulários"
+                                        >
+                                            <svg
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                width="16"
+                                                height="16"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2.5"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                                ><path
+                                                    d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                                                /><polyline
+                                                    points="14 2 14 8 20 8"
+                                                /><line
+                                                    x1="16"
+                                                    y1="13"
+                                                    x2="8"
+                                                    y2="13"
+                                                /><line
+                                                    x1="16"
+                                                    y1="17"
+                                                    x2="8"
+                                                    y2="17"
+                                                /><polyline
+                                                    points="10 9 9 9 8 9"
+                                                /></svg
+                                            >
+                                            Visualizar Formulários
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        {/each}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {#if fetchEvents}
+            <div class="flex justify-between items-center mt-6">
+                <button
+                    type="button"
+                    disabled={currentPage === 1}
+                    onclick={() => fetchEvents(currentPage - 1, eventSearchQuery)}
+                    class="px-6 py-2 bg-bg-secondary border border-border-ui text-text-primary rounded-xl font-bold disabled:opacity-50 hover:bg-border-ui transition-all cursor-pointer disabled:cursor-not-allowed"
+                >
+                    Página Anterior
+                </button>
+                <span class="text-sm font-bold text-text-secondary"
+                    >Página {currentPage} de {totalPages}</span
+                >
+                <button
+                    type="button"
+                    disabled={currentPage === totalPages}
+                    onclick={() => fetchEvents(currentPage + 1, eventSearchQuery)}
+                    class="px-6 py-2 bg-brand text-white rounded-xl font-bold disabled:opacity-50 hover:brightness-110 transition-all cursor-pointer disabled:cursor-not-allowed"
+                >
+                    Próxima Página
+                </button>
+            </div>
+        {/if}
+    {/if}
+{/if}
+
+<!-- Modal Visualizar / Devolver Formulário (compartilhado) -->
+<FormViewerModal
+    isOpen={showFormModal}
+    subscription={viewingCamper}
+    {token}
+    onClose={closeFormModal}
+    onFormReturned={() => fetchCampers(campersCurrentPage, camperSearchTerm)}
+    {showModal}
+/>

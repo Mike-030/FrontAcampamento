@@ -630,40 +630,6 @@
                     >
                         <button
                             type="button"
-                            onclick={() => navigateToDashboardTab("counselor_review")}
-                            class="flex items-center gap-3.5 transition-all p-2.5 rounded-xl group cursor-pointer text-left
-                                   {isDashboardPage && activeTab === 'counselor_review'
-                                ? 'bg-brand text-white'
-                                : 'text-text-secondary hover:text-brand hover:bg-brand/5'}"
-                        >
-                            <div
-                                class="w-9 h-9 flex items-center justify-center rounded-xl transition-colors shadow-sm
-                                       {isDashboardPage && activeTab === 'counselor_review'
-                                    ? 'bg-white/20 text-white'
-                                    : 'bg-bg-secondary group-hover:bg-brand/10'}"
-                            >
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    width="18"
-                                    height="18"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="2.2"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                >
-                                    <path d="M9 11l3 3L22 4" />
-                                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-                                </svg>
-                            </div>
-                            <span class="font-bold text-sm tracking-wide"
-                                >Revisão de Formulários</span
-                            >
-                        </button>
-
-                        <button
-                            type="button"
                             onclick={() => navigateToDashboardTab("users")}
                             class="flex items-center gap-3.5 transition-all p-2.5 rounded-xl group cursor-pointer text-left
                                    {isDashboardPage && activeTab === 'users'
@@ -775,6 +741,43 @@
                             </div>
                             <span class="font-bold text-sm tracking-wide"
                                 >Gerenciar Atividades</span
+                            >
+                        </button>
+
+                        <button
+                            type="button"
+                            onclick={() =>
+                                navigateToDashboardTab("counselor_review")}
+                            class="flex items-center gap-3.5 transition-all p-2.5 rounded-xl group cursor-pointer text-left
+                                   {isDashboardPage &&
+                            activeTab === 'counselor_review'
+                                ? 'bg-brand text-white'
+                                : 'text-text-secondary hover:text-brand hover:bg-brand/5'}"
+                        >
+                            <div
+                                class="w-9 h-9 flex items-center justify-center rounded-xl transition-colors shadow-sm
+                                       {isDashboardPage &&
+                                activeTab === 'counselor_review'
+                                    ? 'bg-white/20 text-white'
+                                    : 'bg-bg-secondary group-hover:bg-brand/10'}"
+                            >
+                                <svg
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    width="18"
+                                    height="18"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2.2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                >
+                                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                </svg>
+                            </div>
+                            <span class="font-bold text-sm tracking-wide"
+                                >Visualizar Formulários</span
                             >
                         </button>
 

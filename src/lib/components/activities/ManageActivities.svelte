@@ -2,6 +2,7 @@
     import { onMount } from "svelte";
     import ActivityForm from "./ActivityForm.svelte";
     import Modal from "../ui/Modal.svelte";
+    import FormViewerModal from "../admin/FormViewerModal.svelte";
     import { API_URL, resolveMediaUrl } from "$lib/services/api.js";
     import { resizableColumns } from "$lib/actions/resizableColumns.js";
 
@@ -44,60 +45,15 @@
 
     let showFormModal = $state(false);
     let viewingSubscriber = $state(null);
-    let viewingAnswers = $state([]);
-    let loadingAnswers = $state(false);
 
-    async function viewForm(sub) {
+    function viewForm(sub) {
         viewingSubscriber = sub;
         showFormModal = true;
-
-        if (!sub.has_answered_form) {
-            loadingAnswers = false;
-            viewingAnswers = [];
-            return;
-        }
-
-        loadingAnswers = true;
-        viewingAnswers = [];
-        try {
-            const res = await fetch(
-                `${API_URL}/v1/answers?pre_registration_id=${sub.id}`,
-                {
-                    headers: {
-                        Authorization: `Bearer ${token}`,
-                        Accept: "application/json",
-                    },
-                },
-            );
-            if (res.ok) {
-                const data = await res.json();
-                viewingAnswers = data.data || [];
-            } else {
-                const errData = await res.json().catch(() => ({}));
-                console.error("Erro ao buscar respostas");
-                showModal(
-                    "error",
-                    errData.message || "Erro ao buscar respostas do formulário.",
-                );
-            }
-        } catch (err) {
-            console.error(err);
-            showModal(
-                "error",
-                "Erro de conexão ao buscar respostas do formulário.",
-            );
-        } finally {
-            loadingAnswers = false;
-        }
     }
 
     function closeFormModal() {
         showFormModal = false;
         viewingSubscriber = null;
-        viewingAnswers = [];
-        isReturningForm = false;
-        returnInstructions = "";
-        returnedFields = [];
     }
 
     let showDocumentModal = $state(false);
@@ -111,72 +67,6 @@
     function closeDocumentModal() {
         showDocumentModal = false;
         viewingDocumentUser = null;
-    }
-
-    let isReturningForm = $state(false);
-    let returnInstructions = $state("");
-    let returnedFields = $state([]);
-    let submittingReturn = $state(false);
-
-    function startReturnForm() {
-        isReturningForm = true;
-        returnInstructions = "";
-        returnedFields = [];
-    }
-
-    function cancelReturnForm() {
-        isReturningForm = false;
-        returnInstructions = "";
-        returnedFields = [];
-    }
-
-    function handleFieldToggle(questionId, checked) {
-        if (checked) {
-            returnedFields = [...returnedFields, questionId];
-        } else {
-            returnedFields = returnedFields.filter(id => id !== questionId);
-        }
-    }
-
-    async function executeReturnForm() {
-        if (!returnInstructions) {
-            showModal("error", "Por favor, preencha as instruções para o usuário.");
-            return;
-        }
-        if (returnedFields.length === 0) {
-            showModal("error", "Por favor, selecione ao menos uma resposta para o usuário corrigir.");
-            return;
-        }
-
-        try {
-            submittingReturn = true;
-            const res = await fetch(`${API_URL}/v1/subscriptions/${viewingSubscriber.id}/return-form`, {
-                method: "POST",
-                headers: {
-                    Authorization: `Bearer ${token}`, "Content-Type" : "application/json",
-                    Accept: "application/json",
-                },
-                body: JSON.stringify({
-                    return_instructions: returnInstructions,
-                    returned_fields: returnedFields
-                })
-            });
-
-            if (res.ok) {
-                showModal("success", "Formulário devolvido com sucesso!");
-                closeFormModal();
-            } else {
-                const errData = await res.json().catch(() => ({}));
-                const errorMessage = errData.errors
-                    ? Object.values(errData.errors)[0]?.[0]
-                    : errData.message;
-                showModal("error", errorMessage || "Erro ao devolver o formulário.");
-            }
-        } catch (e) {
-            showModal("error", "Erro de conexão ao devolver formulário.");
-        } finally {
-            submittingReturn = false;
-        }
     }
 
     let selectionMethods = $state([]);
@@ -518,14 +408,22 @@
                                        "-"}</td
                                 >
                                 <td class="px-6 py-4">
-                                    <span
-                                        class="px-3 py-1 bg-brand/10 text-brand rounded-full text-xs font-bold"
-                                        >{sub.subscription_type}</span
-                                    >
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span
+                                            class="px-3 py-1 bg-brand/10 text-brand rounded-full text-xs font-bold"
+                                            >{sub.subscription_type}</span
+                                        >
+                                        {#if sub.vacancy_category}
+                                            <span
+                                                class="px-2.5 py-1 bg-bg-primary border border-border-ui text-text-secondary rounded-full text-[11px] font-bold"
+                                                >{sub.vacancy_category}</span
+                                            >
+                                        {/if}
+                                    </div>
                                 </td>
                                 {#if isViewingOnlySelected}
                                     <td class="px-6 py-4">
-                                        {#if sub.was_selected && sub.has_answered_form && sub.paid_the_fee}
+                                        {#if sub.is_apto ?? (sub.was_selected && sub.paid_the_fee && sub.has_taken_new_photo && (sub.subscription_type !== 'Campista' || (sub.has_answered_form && !sub.is_form_returned)) && !sub.is_quitter)}
                                             <span
                                                 class="px-3 py-1 bg-green-500/10 text-green-500 rounded-full text-xs font-bold uppercase tracking-widest"
                                                 >Apto</span
@@ -540,10 +438,10 @@
                                 {/if}
                                 <td class="px-6 py-4">
                                     <div class="flex flex-wrap justify-end gap-2">
-                                    {#if isViewingOnlySelected}
+                                    {#if isViewingOnlySelected && sub.subscription_type === "Campista"}
                                         <button
                                             onclick={() => viewForm(sub)}
-                                            class="p-2 bg-text-primary/5 text-brand rounded-lg hover:bg-brand/10 transition-colors text-sm font-bold flex items-center gap-2"
+                                            class="p-2 bg-text-primary/5 text-brand rounded-lg hover:bg-brand/10 transition-colors text-sm font-bold flex items-center gap-2 cursor-pointer"
                                             title="Ver Formulário"
                                         >
                                             <svg
@@ -658,149 +556,21 @@
         {/if}
     </div>
 
-    <!-- Modal Visualizar Formulário -->
-    {#if showFormModal && viewingSubscriber}
-        <div
-            class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
-        >
-            <div
-                class="bg-bg-secondary w-full max-w-3xl max-h-[90vh] rounded-[2rem] shadow-2xl overflow-hidden flex flex-col border border-border-ui"
-            >
-                <div
-                    class="p-6 border-b border-border-ui flex items-center justify-between bg-bg-primary/50"
-                >
-                    <div>
-                        <h3 class="text-2xl font-black text-text-primary">
-                            Formulário de {viewingSubscriber.user?.name}
-                        </h3>
-                    </div>
-                    <button
-                        onclick={closeFormModal}
-                        aria-label="Fechar formulário"
-                        class="p-2 text-text-secondary hover:text-red-500 hover:bg-red-500/10 rounded-xl transition-colors"
-                    >
-                        <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="24"
-                            height="24"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2.5"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            ><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg
-                        >
-                    </button>
-                </div>
-
-                <div class="p-6 overflow-y-auto flex-1 bg-bg-primary">
-                    {#if loadingAnswers}
-                        <div class="flex justify-center items-center py-12">
-                            <div
-                                class="w-10 h-10 border-4 border-brand border-t-transparent rounded-full animate-spin"
-                            ></div>
-                        </div>
-                    {:else if viewingAnswers && viewingAnswers.length > 0}
-                        {#if isReturningForm}
-                            <div class="mb-6 p-6 bg-red-500/10 border border-red-500/20 rounded-2xl">
-                                <h4 class="text-xl font-black text-red-500 mb-4">Devolver Formulário</h4>
-                                <div class="mb-4">
-                                    <label for="return-instructions-input" class="block text-sm font-bold text-text-primary mb-2">Instruções para o usuário</label>
-                                    <textarea
-                                        id="return-instructions-input"
-                                        bind:value={returnInstructions}
-                                        rows="3"
-                                        placeholder="Ex: Por favor, melhore a resposta da pergunta X..."
-                                        class="w-full bg-bg-secondary border-2 border-border-ui text-text-primary p-4 rounded-xl focus:border-red-500 transition-all outline-none"
-                                    ></textarea>
-                                </div>
-                                <p class="text-sm font-bold text-text-secondary mb-4">Selecione abaixo quais campos o usuário poderá editar:</p>
-                            </div>
-                        {/if}
-                        <div class="space-y-6">
-                            {#each viewingAnswers as answer}
-                                <div
-                                    class="bg-bg-secondary p-5 rounded-2xl border {isReturningForm && returnedFields.includes(answer.question_id) ? 'border-red-500' : 'border-border-ui'} flex gap-4 transition-all"
-                                >
-                                    {#if isReturningForm}
-                                        <div class="pt-1">
-                                            <input 
-                                                type="checkbox" 
-                                                class="w-6 h-6 text-red-500 rounded focus:ring-red-500 accent-red-500 cursor-pointer"
-                                                checked={returnedFields.includes(answer.question_id)}
-                                                onchange={(e) => handleFieldToggle(answer.question_id, e.currentTarget.checked)}
-                                            />
-                                        </div>
-                                    {/if}
-                                    <div class="flex-1">
-                                        <p
-                                            class="text-sm font-black text-brand mb-2"
-                                        >
-                                            {answer.question?.text ||
-                                               "Pergunta não encontrada"}
-                                        </p>
-                                        <p
-                                            class="text-text-primary whitespace-pre-wrap"
-                                        >
-                                            {answer.answer}
-                                        </p>
-                                    </div>
-                                </div>
-                            {/each}
-                        </div>
-                    {:else if !viewingSubscriber.has_answered_form}
-                        <div class="text-center p-12">
-                            <p class="text-text-secondary font-bold">
-                                O usuário ainda não enviou o formulário.
-                            </p>
-                        </div>
-                    {:else}
-                        <div class="text-center p-12">
-                            <p class="text-text-secondary font-bold">
-                                Nenhuma resposta encontrada.
-                            </p>
-                        </div>
-                    {/if}
-                </div>
-
-                <div
-                    class="p-6 border-t border-border-ui bg-bg-secondary flex justify-end gap-3"
-                >
-                    {#if isReturningForm}
-                        <button
-                            onclick={cancelReturnForm}
-                            class="px-6 py-3 bg-bg-primary text-text-secondary font-bold rounded-xl border border-border-ui hover:bg-text-primary/5 transition-colors"
-                        >
-                            Cancelar
-                        </button>
-                        <button
-                            onclick={executeReturnForm}
-                            disabled={submittingReturn}
-                            class="px-6 py-3 bg-red-500 text-white font-bold rounded-xl hover:brightness-110 transition-all disabled:opacity-50"
-                        >
-                            {submittingReturn ? 'Enviando...' : 'Confirmar Devolução'}
-                        </button>
-                    {:else}
-                        {#if viewingAnswers && viewingAnswers.length > 0 && !viewingSubscriber.is_form_returned}
-                            <button
-                                onclick={startReturnForm}
-                                class="px-6 py-3 bg-red-500/10 text-red-500 font-bold rounded-xl border border-red-500/20 hover:bg-red-500/20 transition-colors"
-                            >
-                                Devolver Formulário
-                            </button>
-                        {/if}
-                        <button
-                            onclick={closeFormModal}
-                            class="px-6 py-3 bg-bg-primary text-text-secondary font-bold rounded-xl border border-border-ui hover:bg-text-primary/5 transition-colors"
-                        >
-                            Fechar
-                        </button>
-                    {/if}
-                </div>
-            </div>
-        </div>
-    {/if}
+    <!-- Modal Visualizar / Devolver Formulário (compartilhado) -->
+    <FormViewerModal
+        isOpen={showFormModal}
+        subscription={viewingSubscriber}
+        {token}
+        onClose={closeFormModal}
+        onFormReturned={() =>
+            openSubscribersList(
+                selectedEvent,
+                subscribersCurrentPage,
+                isViewingOnlySelected,
+                subscriberVacancyTypeFilter,
+            )}
+        {showModal}
+    />
 
     <!-- Modal Visualizar Documento -->
     {#if showDocumentModal && viewingDocumentUser}

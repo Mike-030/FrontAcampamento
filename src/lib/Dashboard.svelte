@@ -449,6 +449,9 @@
 
     /** @param {number | string} subscriptionId */
     async function performCancelSubscription(subscriptionId) {
+        const cancelledSub = subscriptions.find((s) => s.id === subscriptionId);
+        const wasCoupleSubscription = Boolean(cancelledSub?.spouse_id);
+
         try {
             const response = await fetch(
                 `${API_URL}/v1/subscriptions/${subscriptionId}`,
@@ -462,7 +465,12 @@
             );
 
             if (response.ok || response.status === 204) {
-                showModal("success", "Inscrição cancelada com sucesso!");
+                showModal(
+                    "success",
+                    wasCoupleSubscription
+                        ? "Inscrição cancelada com sucesso! Uma notificação foi enviada ao seu cônjuge na caixa de entrada."
+                        : "Inscrição cancelada com sucesso!",
+                );
                 fetchSubscriptions(); // Refresh local list
             } else {
                 const errorData = await response.json().catch(() => ({}));
@@ -907,6 +915,7 @@
                 bind:selectedMessage={selectedInboxMessage}
                 {showModal}
                 {closeModal}
+                onSubscriptionUpdated={() => fetchSubscriptions()}
                 onCoupleInviteAccepted={(preReg) => {
                     const { fee, link } = resolvePaymentDetails(preReg.activity, preReg.subscription_type || "Campista");
                     if (fee > 0) {
@@ -999,7 +1008,15 @@
         {:else if activeTab === "questions_admin" && isAdmin}
             <QuestionManager {token} {showModal} {closeModal} />
         {:else if activeTab === "counselor_review" && isStaff}
-            <ReviewPanel {token} {events} {showModal} {closeModal} />
+            <ReviewPanel
+                {token}
+                {events}
+                {fetchEvents}
+                currentPage={eventsCurrentPage}
+                totalPages={eventsTotalPages}
+                {showModal}
+                {closeModal}
+            />
         {:else if activeTab === "questionnaire" && selectedSubscriptionId}
             <QuestionnaireForm
                 {token}

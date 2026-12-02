@@ -11,7 +11,7 @@
     >
         <!-- Container Principal do Modal -->
         <div
-            class="bg-bg-primary border border-border-ui p-8 rounded-3xl shadow-2xl max-w-sm w-full transform transition-all animate-in fade-in zoom-in-95 duration-200"
+            class="bg-bg-primary border border-border-ui p-8 rounded-3xl shadow-2xl max-w-md w-full transform transition-all animate-in fade-in zoom-in-95 duration-200"
         >
             <div class="flex flex-col items-center text-center">
                 
@@ -36,7 +36,7 @@
                         </svg>
                     </div>
                     <h3 class="text-2xl font-black text-red-500 mb-3">
-                        Ops, algo falhou!
+                        {modalState.title || "Ops, algo falhou!"}
                     </h3>
                 <!-- Variação: Modal de Sucesso -->
                 {:else if modalState.type === "success"}
@@ -59,7 +59,7 @@
                         </svg>
                     </div>
                     <h3 class="text-2xl font-black text-green-500 mb-3">
-                        Sucesso!
+                        {modalState.title || "Sucesso!"}
                     </h3>
                 <!-- Variação: Modal de Confirmação (Pergunta ao usuário) -->
                 {:else if modalState.type === "confirm"}
@@ -82,7 +82,7 @@
                         </svg>
                     </div>
                     <h3 class="text-2xl font-black text-yellow-500 mb-3">
-                        Atenção
+                        {modalState.title || "Atenção"}
                     </h3>
                 <!-- Variação: Modal de Informação / Aviso -->
                 {:else if modalState.type === "info"}
@@ -105,14 +105,14 @@
                         </svg>
                     </div>
                     <h3 class="text-2xl font-black text-brand mb-3">
-                        Aviso
+                        {modalState.title || "Aviso"}
                     </h3>
                 {/if}
 
 
                 <!-- Mensagem Exibida no Modal -->
                 <p
-                    class="text-text-secondary text-sm font-medium leading-relaxed mb-8"
+                    class="text-text-secondary text-sm font-medium leading-relaxed mb-8 whitespace-pre-line"
                 >
                     {modalState.message}
                 </p>

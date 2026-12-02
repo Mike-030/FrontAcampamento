@@ -4,7 +4,14 @@
     import { token as auth_token } from "$lib/stores/auth.js";
     import { resizableColumns } from "$lib/actions/resizableColumns.js";
 
-    let { selectedMessage = $bindable(null), onCoupleInviteAccepted = null, showModal = null, closeModal = null, onPaySubscription = null } = $props();
+    let {
+        selectedMessage = $bindable(null),
+        onCoupleInviteAccepted = null,
+        onSubscriptionUpdated = null,
+        showModal = null,
+        closeModal = null,
+        onPaySubscription = null,
+    } = $props();
 
     let messages = $state([]);
     let loading = $state(false);
@@ -187,6 +194,97 @@
         }
     }
 
+    /** @param {"keep"|"cancel"} action */
+    async function handleCoupleCancellationAction(action) {
+        if (!viewingMessage?.action_id) return;
+        const subscriptionId = viewingMessage.action_id;
+
+        try {
+            loading = true;
+            const res = await fetch(
+                `${API_URL}/v1/subscriptions/${subscriptionId}/couple-cancellation/${action}`,
+                {
+                    method: "POST",
+                    headers: {
+                        Authorization: `Bearer ${$auth_token}`,
+                        Accept: "application/json",
+                    },
+                },
+            );
+            const data = await res.json().catch(() => ({}));
+
+            if (res.ok) {
+                const updatedMsg = {
+                    ...viewingMessage,
+                    action_type: null,
+                    is_read: true,
+                };
+                viewingMessage = updatedMsg;
+                if (selectedMessage && selectedMessage.id === updatedMsg.id) {
+                    selectedMessage = updatedMsg;
+                }
+                messages = messages.map((m) =>
+                    m.id === updatedMsg.id ? updatedMsg : m,
+                );
+
+                if (onSubscriptionUpdated) {
+                    onSubscriptionUpdated();
+                }
+
+                if (showModal) {
+                    showModal(
+                        "success",
+                        data.message || "Resposta registrada com sucesso!",
+                    );
+                }
+            } else {
+                const errorMessage = data.errors
+                    ? Object.values(data.errors)[0]?.[0]
+                    : data.message;
+                if (showModal) {
+                    showModal(
+                        "error",
+                        errorMessage ||
+                            "Erro ao processar sua resposta à notificação.",
+                    );
+                }
+                await fetchMessages();
+                const updated = messages.find((m) => m.id === viewingMessage?.id);
+                if (updated) {
+                    viewingMessage = updated;
+                }
+                if (onSubscriptionUpdated) {
+                    onSubscriptionUpdated();
+                }
+            }
+        } catch (err) {
+            console.error(err);
+            if (showModal) {
+                showModal("error", "Erro de comunicação com o servidor.");
+            }
+        } finally {
+            loading = false;
+        }
+    }
+
+    /** @param {"keep"|"cancel"} action */
+    function requestCoupleCancellationAction(action) {
+        const confirmMsg =
+            action === "keep"
+                ? "Deseja continuar inscrito(a) no acampamento? Sua categoria de inscrição será alterada de Casal para a categoria do seu respectivo gênero."
+                : "Tem certeza que deseja cancelar sua inscrição no acampamento? Esta ação não pode ser desfeita.";
+
+        if (showModal && closeModal) {
+            showModal("confirm", confirmMsg, () => {
+                closeModal();
+                handleCoupleCancellationAction(action);
+            });
+        } else {
+            if (!confirm(confirmMsg)) return;
+            handleCoupleCancellationAction(action);
+        }
+    }
+
     function openMessage(msg) {
         if (!msg.is_read) {
             markAsRead(msg.id);
@@ -243,6 +341,25 @@
                     class="px-6 py-3 bg-red-500/10 text-red-500 font-bold uppercase tracking-wider rounded-xl hover:bg-red-500 hover:text-white transition-all disabled:opacity-50"
                 >
                     Recusar
+                </button>
+            </div>
+        {/if}
+
+        {#if viewingMessage.action_type === 'couple_cancellation_confirm'}
+            <div class="flex flex-wrap items-center gap-4 border-t border-border-ui/50 pt-6 mt-4">
+                <button
+                    onclick={() => requestCoupleCancellationAction('keep')}
+                    disabled={loading}
+                    class="px-6 py-3 bg-brand text-white font-bold uppercase tracking-wider rounded-xl hover:brightness-110 active:scale-95 transition-all disabled:opacity-50 cursor-pointer"
+                >
+                    Sim, continuar inscrito
+                </button>
+                <button
+                    onclick={() => requestCoupleCancellationAction('cancel')}
+                    disabled={loading}
+                    class="px-6 py-3 bg-red-500/10 text-red-500 font-bold uppercase tracking-wider rounded-xl hover:bg-red-500 hover:text-white transition-all disabled:opacity-50 cursor-pointer"
+                >
+                    Não, cancelar inscrição
                 </button>
             </div>
         {/if}

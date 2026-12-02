@@ -107,12 +107,6 @@
                     tone: "bg-red-500/10 text-red-600 border-red-500/25",
                 };
             }
-            if (!sub.is_approved) {
-                return {
-                    label: "Formulário em Análise",
-                    tone: "bg-blue-500/10 text-blue-600 border-blue-500/25",
-                };
-            }
             return {
                 label: "Inscrição Aprovada",
                 tone: "bg-green-500/10 text-green-600 border-green-500/25",
@@ -209,6 +203,12 @@
                             <strong class="text-text-primary">Tipo:</strong>
                             {sub.subscription_type}
                         </p>
+                        {#if sub.vacancy_category}
+                            <p>
+                                <strong class="text-text-primary">Categoria de Inscrição:</strong>
+                                <span class="text-brand font-bold">{sub.vacancy_category}</span>
+                            </p>
+                        {/if}
                         {#if camping}
                             <p>
                                 <strong class="text-text-primary">Sorteado:</strong>
@@ -287,11 +287,7 @@
                                     Corrigir Formulário
                                 </button>
                             </div>
-                        {:else if sub.has_answered_form && !sub.is_approved}
-                            <div class="flex items-center justify-center gap-2 text-xs font-bold text-blue-600 uppercase tracking-wider py-2">
-                                Formulário enviado — aguardando avaliação
-                            </div>
-                        {:else if sub.is_approved}
+                        {:else if sub.has_answered_form && !sub.is_form_returned && (sub.is_apto || sub.is_approved)}
                             <div class="flex items-center justify-center gap-2 text-xs font-bold text-green-600 uppercase tracking-wider py-2">
                                 <svg
                                     xmlns="http://www.w3.org/2000/svg"
@@ -306,7 +302,7 @@
                                         d="M5 13l4 4L19 7"
                                     /></svg
                                 >
-                                Inscrição Aprovada pela Equipe
+                                Inscrição Aprovada
                             </div>
                         {/if}
 
