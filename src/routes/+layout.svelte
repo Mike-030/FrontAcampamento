@@ -1,10 +1,13 @@
 <script>
 	import '../app.css';
 	import { isDarkMode } from '$lib/stores/theme.js';
+	import favicon from '../assets/LogoComunidadeSaoMiguel.png';
 	let { children } = $props();
 </script>
 
 <svelte:head>
+	<title>Comunidade São Miguel Arcanjo</title>
+	<link rel="icon" type="image/png" href={favicon} />
 	<link rel="preconnect" href="https://fonts.googleapis.com" />
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
 	<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />

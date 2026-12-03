@@ -12,7 +12,7 @@
 </script>
 
 <svelte:head>
-	<title>Dashboard - Acampamento</title>
+	<title>Comunidade São Miguel Arcanjo</title>
 </svelte:head>
 
 {#if $token}

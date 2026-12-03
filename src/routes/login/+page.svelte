@@ -13,7 +13,7 @@
 </script>
 
 <svelte:head>
-	<title>Login - Acampamento</title>
+	<title>Comunidade São Miguel Arcanjo</title>
 </svelte:head>
 
 <div class="flex items-center justify-center min-h-screen">

@@ -199,7 +199,8 @@
 
         const rawPhone = maskedPhone.replace(/\D/g, "");
         if (rawPhone.length < 10 || rawPhone.length > 11) {
-            error = "Por favor, informe um número de telefone válido com 10 ou 11 dígitos (com DDD).";
+            error =
+                "Por favor, informe um número de telefone válido com 10 ou 11 dígitos (com DDD).";
             showModal("error", error);
             loading = false;
             return;
@@ -225,7 +226,8 @@
             !formData.address.neighborhood.trim() ||
             !formData.address.city.trim()
         ) {
-            error = "Por favor, preencha todos os campos obrigatórios do endereço.";
+            error =
+                "Por favor, preencha todos os campos obrigatórios do endereço.";
             showModal("error", error);
             loading = false;
             return;
@@ -238,7 +240,15 @@
             return;
         }
 
-        const birthDateObj = new Date(selectedYear, selectedMonth - 1, selectedDay, 0, 0, 0, 0);
+        const birthDateObj = new Date(
+            selectedYear,
+            selectedMonth - 1,
+            selectedDay,
+            0,
+            0,
+            0,
+            0,
+        );
         const todayStart = new Date();
         todayStart.setHours(0, 0, 0, 0);
         if (birthDateObj >= todayStart) {
@@ -476,8 +486,9 @@
                         <h2
                             class="text-5xl font-black text-text-primary leading-[1.1] mb-6"
                         >
-                            Junte-se a <br /><span class="text-brand">Nós!</span
-                            >
+                            Junte-se a <br /><span class="text-brand">
+                                Nós!
+                            </span>
                         </h2>
                         <p
                             class="text-text-secondary text-xs font-bold opacity-50 uppercase tracking-[0.2em] px-6"
@@ -563,10 +574,11 @@
                                 <label
                                     for="name"
                                     class="text-text-secondary text-[10px] font-bold uppercase tracking-widest ml-1"
-                                    >Nome Completo <span class="text-brand"
-                                        >*</span
-                                    ></label
                                 >
+                                    Nome Completo <span class="text-brand">
+                                        *
+                                    </span>
+                                </label>
                                 <input
                                     id="name"
                                     bind:value={formData.name}
@@ -581,9 +593,9 @@
                                 <label
                                     for="reg-email"
                                     class="text-text-secondary text-[10px] font-bold uppercase tracking-widest ml-1"
-                                    >E-mail <span class="text-brand">*</span
-                                    ></label
                                 >
+                                    E-mail <span class="text-brand">*</span>
+                                </label>
                                 <input
                                     id="reg-email"
                                     bind:value={formData.email}
@@ -599,9 +611,9 @@
                                 <label
                                     for="cpf"
                                     class="text-text-secondary text-[10px] font-bold uppercase tracking-widest ml-1"
-                                    >CPF <span class="text-brand">*</span
-                                    ></label
                                 >
+                                    CPF <span class="text-brand">*</span>
+                                </label>
                                 <input
                                     id="cpf"
                                     value={maskedCpf}
@@ -620,10 +632,11 @@
                                 <label
                                     for="phone"
                                     class="text-text-secondary text-[10px] font-bold uppercase tracking-widest ml-1"
-                                    >Número de Celular <span class="text-brand"
-                                        >*</span
-                                    ></label
                                 >
+                                    Número de Celular <span class="text-brand">
+                                        *
+                                    </span>
+                                </label>
                                 <input
                                     id="phone"
                                     value={maskedPhone}
@@ -631,7 +644,7 @@
                                         (maskedPhone = applyPhoneMask(
                                             e.currentTarget.value,
                                         ))}
-                                    maxlength="16"
+                                    maxlength="15"
                                     placeholder="(00) 0 0000-0000"
                                     required
                                     class="w-full bg-bg-primary/50 border border-border-ui rounded-2xl p-4 text-text-primary focus:border-brand outline-none transition-all placeholder:text-text-secondary/60"
@@ -642,9 +655,9 @@
                                 <label
                                     for="sex"
                                     class="text-text-secondary text-[10px] font-bold uppercase tracking-widest ml-1"
-                                    >Gênero <span class="text-brand">*</span
-                                    ></label
                                 >
+                                    Gênero <span class="text-brand">*</span>
+                                </label>
                                 <select
                                     id="sex"
                                     bind:value={formData.sex}
@@ -661,10 +674,11 @@
                                 <label
                                     for="marital"
                                     class="text-text-secondary text-[10px] font-bold uppercase tracking-widest ml-1"
-                                    >Estado Civil <span class="text-brand"
-                                        >*</span
-                                    ></label
                                 >
+                                    Estado Civil <span class="text-brand">
+                                        *
+                                    </span>
+                                </label>
                                 <select
                                     id="marital"
                                     bind:value={formData.marital_status_id}
@@ -674,7 +688,9 @@
                                     <option value="">Selecione...</option>
                                     {#if maritalStatuses.length > 0}
                                         {#each maritalStatuses as ms}
-                                            <option value={ms.id}>{ms.title}</option>
+                                            <option value={ms.id}>
+                                                {ms.title}
+                                            </option>
                                         {/each}
                                     {:else}
                                         <option value="1">Solteiro</option>
@@ -774,13 +790,13 @@
                                     <p
                                         class="text-[10px] font-bold text-text-secondary uppercase tracking-[0.2em] whitespace-nowrap"
                                     >
-                                        Data: <span class="text-brand"
-                                            >{String(selectedDay).padStart(
+                                        Data: <span class="text-brand">
+                                            {String(selectedDay).padStart(
                                                 2,
                                                 "0",
                                             )} de {months[selectedMonth - 1]} de
-                                            {selectedYear}</span
-                                        >
+                                            {selectedYear}
+                                        </span>
                                     </p>
                                     <div
                                         class="flex-1 h-px bg-border-ui/30"
@@ -808,10 +824,11 @@
                                         <label
                                             for="reg-cep"
                                             class="text-text-secondary text-[10px] font-bold uppercase tracking-widest ml-1"
-                                            >CEP <span class="text-brand"
-                                                >*</span
-                                            ></label
                                         >
+                                            CEP <span class="text-brand">
+                                                *
+                                            </span>
+                                        </label>
                                         <div class="relative">
                                             <input
                                                 id="reg-cep"
@@ -838,10 +855,13 @@
                                         <label
                                             for="reg-street"
                                             class="text-text-secondary text-[10px] font-bold uppercase tracking-widest ml-1"
-                                            >Rua / Logradouro <span
-                                                class="text-brand">*</span
-                                            ></label
                                         >
+                                            Rua / Logradouro <span
+                                                class="text-brand"
+                                            >
+                                                *
+                                            </span>
+                                        </label>
                                         <input
                                             id="reg-street"
                                             bind:value={formData.address.street}
@@ -857,8 +877,9 @@
                                         <label
                                             for="reg-number"
                                             class="text-text-secondary text-[10px] font-bold uppercase tracking-widest ml-1"
-                                            >Número</label
                                         >
+                                            Número
+                                        </label>
                                         <input
                                             id="reg-number"
                                             bind:value={formData.address.number}
@@ -873,8 +894,9 @@
                                         <label
                                             for="reg-complement"
                                             class="text-text-secondary text-[10px] font-bold uppercase tracking-widest ml-1"
-                                            >Complemento</label
                                         >
+                                            Complemento
+                                        </label>
                                         <input
                                             id="reg-complement"
                                             bind:value={
@@ -891,10 +913,11 @@
                                         <label
                                             for="reg-neighborhood"
                                             class="text-text-secondary text-[10px] font-bold uppercase tracking-widest ml-1"
-                                            >Bairro <span class="text-brand"
-                                                >*</span
-                                            ></label
                                         >
+                                            Bairro <span class="text-brand">
+                                                *
+                                            </span>
+                                        </label>
                                         <input
                                             id="reg-neighborhood"
                                             bind:value={
@@ -912,10 +935,11 @@
                                         <label
                                             for="reg-city"
                                             class="text-text-secondary text-[10px] font-bold uppercase tracking-widest ml-1"
-                                            >Cidade <span class="text-brand"
-                                                >*</span
-                                            ></label
                                         >
+                                            Cidade <span class="text-brand">
+                                                *
+                                            </span>
+                                        </label>
                                         <input
                                             id="reg-city"
                                             bind:value={formData.address.city}
@@ -933,9 +957,9 @@
                                 <label
                                     for="reg-password"
                                     class="text-text-secondary text-[10px] font-bold uppercase tracking-widest ml-1"
-                                    >Senha <span class="text-brand">*</span
-                                    ></label
                                 >
+                                    Senha <span class="text-brand">*</span>
+                                </label>
                                 <input
                                     id="reg-password"
                                     bind:value={formData.password}
@@ -952,10 +976,11 @@
                                 <label
                                     for="confirm-password"
                                     class="text-text-secondary text-[10px] font-bold uppercase tracking-widest ml-1"
-                                    >Confirme a Senha <span class="text-brand"
-                                        >*</span
-                                    ></label
                                 >
+                                    Confirme a Senha <span class="text-brand">
+                                        *
+                                    </span>
+                                </label>
                                 <input
                                     id="confirm-password"
                                     bind:value={formData.password_confirmation}
@@ -974,9 +999,9 @@
                             <p
                                 class="text-[10px] text-text-secondary/60 text-center uppercase tracking-widest font-bold mb-4"
                             >
-                                Campos marcados com <span class="text-brand"
-                                    >*</span
-                                > são obrigatórios.
+                                Campos marcados com <span class="text-brand">
+                                    *
+                                </span> são obrigatórios.
                             </p>
                             <button
                                 type="submit"
@@ -997,8 +1022,9 @@
                         >
                             Já tem uma conta? <span
                                 class="text-brand font-black hover:underline"
-                                >Faça login</span
                             >
+                                Faça login
+                            </span>
                         </button>
                     </footer>
                 {/if}

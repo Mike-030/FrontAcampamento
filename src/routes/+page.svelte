@@ -3,7 +3,7 @@
 </script>
 
 <svelte:head>
-	<title>Comunidade São Miguel Arcanjo - Acampamentos e Eventos</title>
+	<title>Comunidade São Miguel Arcanjo</title>
 </svelte:head>
 
 <LandingPage />

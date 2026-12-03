@@ -287,9 +287,9 @@
                                 <polyline points="9 22 9 12 15 12 15 22" />
                             </svg>
                         </div>
-                        <span class="font-bold text-sm tracking-wide"
-                            >Página Inicial</span
-                        >
+                        <span class="font-bold text-sm tracking-wide">
+                            Página Inicial
+                        </span>
                     </button>
 
                     <button
@@ -317,9 +317,9 @@
                                 <path d="M2 21h20" />
                             </svg>
                         </div>
-                        <span class="font-bold text-sm tracking-wide"
-                            >Acampamentos</span
-                        >
+                        <span class="font-bold text-sm tracking-wide">
+                            Acampamentos
+                        </span>
                     </button>
 
                     <button
@@ -354,9 +354,9 @@
                                 <line x1="3" x2="21" y1="10" y2="10" />
                             </svg>
                         </div>
-                        <span class="font-bold text-sm tracking-wide"
-                            >Eventos</span
-                        >
+                        <span class="font-bold text-sm tracking-wide">
+                            Eventos
+                        </span>
                     </button>
 
                     <button
@@ -385,9 +385,9 @@
                                 <path d="M16 10a4 4 0 0 1-8 0" />
                             </svg>
                         </div>
-                        <span class="font-bold text-sm tracking-wide"
-                            >Produtos</span
-                        >
+                        <span class="font-bold text-sm tracking-wide">
+                            Produtos
+                        </span>
                     </button>
 
                     {#if isLoggedIn}
@@ -447,9 +447,9 @@
                                     />
                                 </svg>
                             </div>
-                            <span class="font-bold text-sm tracking-wide"
-                                >Atividades</span
-                            >
+                            <span class="font-bold text-sm tracking-wide">
+                                Atividades
+                            </span>
                         </button>
                     {/if}
                 </div>
@@ -539,9 +539,9 @@
                                     <path d="M8 16h.01" />
                                 </svg>
                             </div>
-                            <span class="font-bold text-sm tracking-wide"
-                                >Minhas Inscrições</span
-                            >
+                            <span class="font-bold text-sm tracking-wide">
+                                Minhas Inscrições
+                            </span>
                         </button>
 
                         <button
@@ -581,9 +581,9 @@
                                     />
                                 </svg>
                             </div>
-                            <span class="font-bold text-sm tracking-wide"
-                                >Caixa de Entrada</span
-                            >
+                            <span class="font-bold text-sm tracking-wide">
+                                Caixa de Entrada
+                            </span>
                         </button>
                     </div>
                 {/if}
@@ -659,15 +659,16 @@
                                     <circle cx="12" cy="7" r="4" />
                                 </svg>
                             </div>
-                            <span class="font-bold text-sm tracking-wide"
-                                >Usuários</span
-                            >
+                            <span class="font-bold text-sm tracking-wide">
+                                Usuários
+                            </span>
                         </button>
 
                         {#if isAdmin}
                             <button
                                 type="button"
-                                onclick={() => navigateToDashboardTab("event_form")}
+                                onclick={() =>
+                                    navigateToDashboardTab("event_form")}
                                 class="flex items-center gap-3.5 transition-all p-2.5 rounded-xl group cursor-pointer text-left
                                        {isDashboardPage &&
                                 activeTab === 'event_form'
@@ -696,9 +697,9 @@
                                         <path d="M5 12h14" />
                                     </svg>
                                 </div>
-                                <span class="font-bold text-sm tracking-wide"
-                                    >Criar Atividade</span
-                                >
+                                <span class="font-bold text-sm tracking-wide">
+                                    Criar Atividade
+                                </span>
                             </button>
                         {/if}
 
@@ -739,9 +740,9 @@
                                     <polyline points="10 9 9 9 8 9" />
                                 </svg>
                             </div>
-                            <span class="font-bold text-sm tracking-wide"
-                                >Gerenciar Atividades</span
-                            >
+                            <span class="font-bold text-sm tracking-wide">
+                                Gerenciar Atividades
+                            </span>
                         </button>
 
                         <button
@@ -772,13 +773,15 @@
                                     stroke-linecap="round"
                                     stroke-linejoin="round"
                                 >
-                                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                                    <path
+                                        d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"
+                                    />
                                     <circle cx="12" cy="12" r="3" />
                                 </svg>
                             </div>
-                            <span class="font-bold text-sm tracking-wide"
-                                >Visualizar Formulários</span
-                            >
+                            <span class="font-bold text-sm tracking-wide">
+                                Visualizar Formulários
+                            </span>
                         </button>
 
                         {#if isAdmin}
@@ -814,19 +817,26 @@
                                         <path
                                             d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"
                                         />
-                                        <line x1="12" x2="12.01" y1="17" y2="17" />
+                                        <line
+                                            x1="12"
+                                            x2="12.01"
+                                            y1="17"
+                                            y2="17"
+                                        />
                                     </svg>
                                 </div>
-                                <span class="font-bold text-sm tracking-wide"
-                                    >Perguntas</span
-                                >
+                                <span class="font-bold text-sm tracking-wide">
+                                    Perguntas
+                                </span>
                             </button>
 
                             <button
                                 type="button"
-                                onclick={() => navigateToDashboardTab("sectors")}
+                                onclick={() =>
+                                    navigateToDashboardTab("sectors")}
                                 class="flex items-center gap-3.5 transition-all p-2.5 rounded-xl group cursor-pointer text-left
-                                       {isDashboardPage && activeTab === 'sectors'
+                                       {isDashboardPage &&
+                                activeTab === 'sectors'
                                     ? 'bg-brand text-white'
                                     : 'text-text-secondary hover:text-brand hover:bg-brand/5'}"
                             >
@@ -859,9 +869,9 @@
                                         <path d="M9 21V9" />
                                     </svg>
                                 </div>
-                                <span class="font-bold text-sm tracking-wide"
-                                    >Setores</span
-                                >
+                                <span class="font-bold text-sm tracking-wide">
+                                    Setores
+                                </span>
                             </button>
                         {/if}
 
@@ -901,17 +911,19 @@
                                     <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
                                 </svg>
                             </div>
-                            <span class="font-bold text-sm tracking-wide"
-                                >Sorteio</span
-                            >
+                            <span class="font-bold text-sm tracking-wide">
+                                Sorteio
+                            </span>
                         </button>
 
                         {#if isAdmin}
                             <button
                                 type="button"
-                                onclick={() => navigateToDashboardTab("products")}
+                                onclick={() =>
+                                    navigateToDashboardTab("products")}
                                 class="flex items-center gap-3.5 transition-all p-2.5 rounded-xl group cursor-pointer text-left
-                                       {isDashboardPage && activeTab === 'products'
+                                       {isDashboardPage &&
+                                activeTab === 'products'
                                     ? 'bg-brand text-white'
                                     : 'text-text-secondary hover:text-brand hover:bg-brand/5'}"
                             >
@@ -940,9 +952,9 @@
                                         <path d="M16 10a4 4 0 0 1-8 0" />
                                     </svg>
                                 </div>
-                                <span class="font-bold text-sm tracking-wide"
-                                    >Gerenciar Produtos</span
-                                >
+                                <span class="font-bold text-sm tracking-wide">
+                                    Gerenciar Produtos
+                                </span>
                             </button>
                         {/if}
                     </div>
@@ -1013,9 +1025,9 @@
                                 <circle cx="12" cy="10" r="3" />
                             </svg>
                         </div>
-                        <span class="font-bold text-sm tracking-wide"
-                            >Onde Estamos</span
-                        >
+                        <span class="font-bold text-sm tracking-wide">
+                            Onde Estamos
+                        </span>
                     </a>
 
                     <a
@@ -1269,7 +1281,7 @@
                     <span
                         class="text-sm font-black text-text-primary leading-tight tracking-tight group-hover:text-brand transition-colors"
                     >
-                        Comunidade São Miguel
+                        Comunidade São Miguel Arcanjo
                     </span>
                     <span
                         class="text-[10px] font-bold uppercase tracking-[0.2em] text-brand"
